@@ -30,12 +30,30 @@ async function ad(date: string, adGroup: string, asin: string, m: number[]) {
     [ADS, date, adGroup, asin + adGroup, asin, impressions, clicks, spend, sales, orders],
   );
 }
-async function keepa(asin: string, title: string, bsr: number, buyBox: Record<string, unknown>) {
+// Keepa's current array: [1] lowest new price, [3] BSR, [16] rating x10, [17] review count.
+async function keepa(
+  asin: string,
+  title: string,
+  bsr: number,
+  buyBox: Record<string, unknown>,
+  extra: { newPrice?: number; rating?: number; reviews?: number; tree?: unknown[] } = {},
+) {
+  const current = Array(18).fill(-1);
+  current[1] = extra.newPrice ?? -1;
+  current[3] = bsr;
+  current[16] = extra.rating ?? -1;
+  current[17] = extra.reviews ?? -1;
   await run(
     env.DB,
-    `INSERT INTO ext_product_details(account_id,asin,domain,title,stats,_row_hash,_loaded_at,_partition_key,_source_generation)
-     VALUES(?,?,'1',?,?,${META})`,
-    [ADS, asin, title, JSON.stringify({ current: [-1, -1, -1, bsr], ...buyBox })],
+    `INSERT INTO ext_product_details(account_id,asin,domain,title,stats,category_tree,_row_hash,_loaded_at,_partition_key,_source_generation)
+     VALUES(?,?,'1',?,?,?,${META})`,
+    [
+      ADS,
+      asin,
+      title,
+      JSON.stringify({ current, ...buyBox }),
+      extra.tree ? JSON.stringify(extra.tree) : null,
+    ],
   );
 }
 async function seed() {
@@ -54,8 +72,29 @@ async function seed() {
   await ad(day(0), 'g1', 'B000000EEE', [100, 1, 3, 10, 1]);
   // Outside the last 30 days, so it never counts.
   await ad(day(30), 'g1', 'B000000AAA', [9999, 999, 999, 999, 99]);
-  await keepa('B000000AAA', 'Phone case', 4200, { buyBoxSellerId: SELLER, buyBoxPrice: 29900 });
-  await keepa('B000000CCC', 'Screen glass', 15, { buyBoxSellerId: 'A3OTHER', buyBoxPrice: 19900 });
+  await keepa(
+    'B000000AAA',
+    'Phone case',
+    4200,
+    { buyBoxSellerId: SELLER, buyBoxPrice: 29900 },
+    {
+      newPrice: 27900,
+      rating: 43,
+      reviews: 1250,
+      tree: [
+        { catId: '1', name: 'Electronics' },
+        { catId: '1389425031', name: 'Screen Protectors' },
+      ],
+    },
+  );
+  // No Buy Box price, so the price falls back to the lowest new price; zero reviews is a real count.
+  await keepa(
+    'B000000CCC',
+    'Screen glass',
+    15,
+    { buyBoxSellerId: 'A3OTHER', buyBoxPrice: -1 },
+    { newPrice: 19900, reviews: 0 },
+  );
   await keepa('B000000DDD', 'Cable', 900, {
     buyBoxSellerId: 'AT1AMAZON',
     buyBoxIsAmazon: true,
@@ -86,6 +125,11 @@ it('lists each advertised ASIN with its title, Buy Box holder, BSR and ad number
     asin: 'B000000AAA',
     title: 'Phone case',
     bsr: 4200,
+    node: 'Screen Protectors',
+    nodeId: '1389425031',
+    price: 299,
+    rating: 4.3,
+    reviews: 1250,
     buyBox: 'you',
     buyBoxSeller: SELLER,
     impressions: 2000,
@@ -94,7 +138,22 @@ it('lists each advertised ASIN with its title, Buy Box holder, BSR and ad number
     sales: 120,
     orders: 4,
   });
-  expect(list.rows[2].buyBoxSeller).toBe('A3OTHER');
+  expect(list.rows[2]).toMatchObject({
+    buyBoxSeller: 'A3OTHER',
+    price: 199,
+    rating: null,
+    reviews: 0,
+    node: null,
+  });
+  expect(list.rows[0]).toMatchObject({ price: null, rating: null, reviews: null, node: null });
+  expect((await get('sort=reviews')).rows[0].asin).toBe('B000000AAA');
+  expect((await get('sort=price&dir=asc')).rows.map((r: any) => r.asin)).toEqual([
+    'B000000DDD',
+    'B000000CCC',
+    'B000000AAA',
+    'B000000BBB',
+    'B000000EEE',
+  ]);
   // Best rank first; products without a rank last.
   expect((await get('sort=bsr&dir=asc')).rows.map((r: any) => r.asin)).toEqual([
     'B000000CCC',
@@ -126,4 +185,22 @@ it('shows Buy Box as unknown until Keepa sends it, and nothing before the first 
   // Keepa rows fetched without Buy Box data carry -2 and no seller.
   await keepa('B000000AAA', 'Case', 10, { buyBoxPrice: -2 });
   expect((await get()).rows).toMatchObject([{ asin: 'B000000AAA', buyBox: null, bsr: 10 }]);
+});
+
+it('returns every matching row at once for a download, past the 50-row page', async () => {
+  await insertAccount(env);
+  for (let i = 0; i < 60; i++)
+    await ad(day(0), 'g1', 'B0' + String(i).padStart(8, '0'), [100, 2, 60 - i, 0, 0]);
+  const cookie = await signedIn();
+  const get = async (q: string) =>
+    (
+      await SELF.fetch(`${base}/ui/api/products?accountId=${ADS}&${q}`, { headers: { cookie } })
+    ).json() as Promise<any>;
+  expect((await get('')).rows).toHaveLength(50);
+  const all = await get('all=1&page=2');
+  expect(all.rows).toHaveLength(60);
+  expect(all.total).toBe(60);
+  expect(all.rows[0].asin).toBe('B000000000');
+  // The download keeps the filter.
+  expect((await get('all=1&q=B00000005')).rows).toHaveLength(10);
 });

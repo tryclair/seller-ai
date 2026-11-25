@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { PackageIcon } from 'lucide-react';
+import * as React from 'react';
+import { DownloadIcon, PackageIcon, StarIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DataTable, usePagedTable, type Column, type TableState } from '@/components/data-table';
@@ -69,6 +70,39 @@ function columns(currency: string, domain?: string): Column<ProductRow>[] {
         </div>
       ),
     },
+    {
+      key: 'node',
+      label: 'Browse Node',
+      optional: true,
+      className: 'text-muted-foreground max-w-[12rem] min-w-[9rem] whitespace-normal',
+      render: (r) => <span title={r.nodeId ? 'Node ' + r.nodeId : undefined}>{r.node ?? '–'}</span>,
+    },
+    {
+      key: 'price',
+      label: 'Price',
+      numeric: true,
+      render: (r) => (r.price === null ? '–' : money(r.price, currency, false)),
+    },
+    {
+      key: 'rating',
+      label: 'Rating',
+      numeric: true,
+      render: (r) =>
+        r.rating === null ? (
+          '–'
+        ) : (
+          <span className="inline-flex items-center gap-1">
+            <StarIcon className="size-3.5 fill-amber-400 text-amber-400" />
+            {r.rating.toFixed(1)}
+          </span>
+        ),
+    },
+    {
+      key: 'reviews',
+      label: 'Reviews',
+      numeric: true,
+      render: (r) => (r.reviews === null ? '–' : num(r.reviews)),
+    },
     { key: 'buyBox', label: 'Buy Box', render: (r) => <BuyBox r={r} domain={domain} /> },
     {
       key: 'bsr',
@@ -87,6 +121,112 @@ function columns(currency: string, domain?: string): Column<ProductRow>[] {
     { key: 'cvr', label: 'CVR', numeric: true, render: (r) => pct(cvr(r)) },
     { key: 'acos', label: 'ACoS', numeric: true, render: (r) => pct(acos(r)) },
   ];
+}
+
+const BUY_BOX: Record<string, string> = {
+  you: 'You',
+  amazon: 'Amazon',
+  other: 'Other seller',
+  none: 'No Buy Box',
+};
+// Spreadsheet apps run cells that start with = + - or @ as formulas; titles come from Amazon, so
+// such cells are prefixed with a quote.
+const cell = (v: string | number | null) => {
+  if (v === null) return '';
+  let s = String(v);
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+};
+const ratio = (v: number | null) => (v === null ? null : Math.round(v * 10000) / 100);
+export function productsCsv(rows: ProductRow[]) {
+  const head = [
+    'ASIN',
+    'Title',
+    'Browse Node',
+    'Browse Node ID',
+    'Price',
+    'Rating',
+    'Reviews',
+    'Buy Box',
+    'Buy Box Seller ID',
+    'BSR',
+    'Impressions',
+    'Clicks',
+    'Orders',
+    'Ad spend',
+    'Sales',
+    'CTR %',
+    'CVR %',
+    'ACoS %',
+  ];
+  const lines = rows.map((r) =>
+    [
+      r.asin,
+      r.title,
+      r.node,
+      r.nodeId,
+      r.price,
+      r.rating,
+      r.reviews,
+      r.buyBox ? BUY_BOX[r.buyBox]! : null,
+      r.buyBoxSeller,
+      r.bsr,
+      r.impressions,
+      r.clicks,
+      r.orders,
+      Math.round(r.spend * 100) / 100,
+      Math.round(r.sales * 100) / 100,
+      ratio(ctr(r)),
+      ratio(cvr(r)),
+      ratio(acos(r)),
+    ]
+      .map(cell)
+      .join(','),
+  );
+  return [head.join(','), ...lines].join('\r\n') + '\r\n';
+}
+function DownloadButton({
+  accountId,
+  state,
+  name,
+  disabled,
+}: {
+  accountId: string;
+  state: TableState;
+  name: string;
+  disabled: boolean;
+}) {
+  const [busy, setBusy] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+  const download = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      const q = new URLSearchParams({ accountId, sort: state.sort, dir: state.dir, all: '1' });
+      if (state.q) q.set('q', state.q);
+      const data = await api<ProductList>('/products?' + q);
+      // A byte order mark makes Excel read the rupee sign and other characters correctly.
+      const blob = new Blob(['\ufeff' + productsCsv(data.rows)], {
+        type: 'text/csv;charset=utf-8',
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-products-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Button variant="outline" onClick={download} disabled={disabled || busy}>
+      <DownloadIcon />
+      {busy ? 'Preparing…' : failed ? 'Try again' : 'Download'}
+    </Button>
+  );
 }
 
 export function ProductsPage({ params }: { params: URLSearchParams }) {
@@ -145,13 +285,21 @@ export function ProductsPage({ params }: { params: URLSearchParams }) {
         title="Products"
         description={w ? `Last 30 days · ${fmtDay(w.from)} – ${fmtDay(w.to)}` : 'Last 30 days'}
         actions={
-          ads.length > 1 && (
-            <AccountPicker
-              accounts={ads}
-              value={accountId}
-              onChange={(id) => go(link({ ...state, page: 1, q: '' }, id))}
+          <>
+            {ads.length > 1 && (
+              <AccountPicker
+                accounts={ads}
+                value={accountId}
+                onChange={(id) => go(link({ ...state, page: 1, q: '' }, id))}
+              />
+            )}
+            <DownloadButton
+              accountId={accountId}
+              state={state}
+              name={chosen?.name || 'account'}
+              disabled={!data?.total}
             />
-          )
+          </>
         }
       />
       <DataTable

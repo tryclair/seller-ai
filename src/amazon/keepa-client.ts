@@ -22,6 +22,8 @@ export async function keepaProducts(env: Env, a: Account, r: Run, part: Part) {
     // Adds the current Buy Box seller to stats (2 more tokens per product); the Products page
     // shows who holds it.
     buybox: '1',
+    // Adds the current star rating and review count to stats (up to 1 more token per product).
+    rating: '1',
   });
   const response = await fetch('https://api.keepa.com/product?' + params, {
     signal: AbortSignal.timeout(60000),

@@ -18,6 +18,7 @@ it('asks Keepa for the Buy Box seller along with stats', async () => {
   await keepaProducts(env, { ...sampleAccount, country_code: 'IN' }, {} as Run, part);
   const params = new URL(urls[0]!).searchParams;
   expect(params.get('buybox')).toBe('1');
+  expect(params.get('rating')).toBe('1');
   expect(params.get('stats')).toBe('180');
   expect(params.get('domain')).toBe('10');
   expect(params.get('asin')).toBe('B0AAAAAAA1,B0AAAAAAA2');

@@ -5,13 +5,18 @@ import { account } from '../db/control';
 import { AppError } from '../errors';
 // The Products page: one row per advertised ASIN for an Advertising account, as on the old
 // Metabase ASIN dashboard. Ad numbers come from the Sponsored Products advertised product report
-// over the last 30 days up to the account's latest synced day; title, BSR and the Buy Box holder
-// come from Keepa. Sort keys come from a fixed list, never from the request as SQL.
+// over the last 30 days up to the account's latest synced day; title, browse node, price, rating,
+// reviews, BSR and the Buy Box holder come from Keepa. A download asks for every row at once. Sort keys come from a fixed list, never from the request as SQL.
 export const PAGE_SIZE = 50;
+const DOWNLOAD_MAX = 10_000;
 const DAYS = 30;
 const SORTS: Record<string, string> = {
   asin: 'asin',
   title: 'title',
+  node: 'node',
+  price: 'price',
+  rating: 'rating',
+  reviews: 'reviews',
   buyBox: 'buyBox',
   bsr: 'bsr',
   spend: 'spend',
@@ -26,6 +31,7 @@ const ListQuery = z.object({
   dir: z.enum(['asc', 'desc']).default('desc'),
   page: z.coerce.number().int().min(1).max(100_000).default(1),
   q: z.string().max(100).optional(),
+  all: z.literal('1').optional(),
 });
 
 // Who holds the Buy Box, from Keepa's stats: 'you' when the seller ID is one of the connected
@@ -44,10 +50,19 @@ kp AS (
     json_extract(stats,'$.buyBoxSellerId') AS sellerId,
     json_extract(stats,'$.buyBoxIsAmazon') AS isAmazon,
     CAST(json_extract(stats,'$.buyBoxPrice') AS INTEGER) AS bbPrice,
+    CAST(json_extract(stats,'$.current[1]') AS INTEGER) AS newPrice,
+    CAST(json_extract(stats,'$.current[16]') AS INTEGER) AS rating,
+    CAST(json_extract(stats,'$.current[17]') AS INTEGER) AS reviews,
+    json_extract(category_tree,'$[#-1].name') AS node,
+    json_extract(category_tree,'$[#-1].catId') AS nodeId,
     row_number() OVER (PARTITION BY asin ORDER BY _loaded_at DESC) AS rn
   FROM ext_product_details WHERE account_id=$account),
 rows AS (
   SELECT ad.asin AS asin, kp.title AS title, CASE WHEN kp.bsr>0 THEN kp.bsr END AS bsr,
+    kp.node AS node, kp.nodeId AS nodeId,
+    CASE WHEN kp.bbPrice>0 THEN kp.bbPrice/100.0 WHEN kp.newPrice>0 THEN kp.newPrice/100.0 END AS price,
+    CASE WHEN kp.rating>0 THEN kp.rating/10.0 END AS rating,
+    CASE WHEN kp.reviews>=0 THEN kp.reviews END AS reviews,
     CASE
       WHEN kp.sellerId IS NULL AND (kp.bbPrice IS NULL OR kp.bbPrice=-2) THEN NULL
       WHEN kp.sellerId IN (SELECT value FROM json_each($own)) THEN 'you'
@@ -91,14 +106,14 @@ export async function productsView(env: Env, url: URL) {
      SELECT *, count(*) OVER () AS _total FROM rows
      WHERE ($q IS NULL OR asin LIKE $q ESCAPE '\\' OR title LIKE $q ESCAPE '\\')
      ORDER BY ${SORTS[key]} ${dir} NULLS LAST, spend DESC, asin
-     LIMIT ${PAGE_SIZE} OFFSET $offset`,
+     LIMIT ${query.all ? DOWNLOAD_MAX : PAGE_SIZE} OFFSET $offset`,
     {
       account: a.id,
       from: window.from,
       to: window.to,
       own: list(own.results.map((s) => s.amazon_id)),
       q,
-      offset: (query.page - 1) * PAGE_SIZE,
+      offset: query.all ? 0 : (query.page - 1) * PAGE_SIZE,
     },
   ).all<Record<string, unknown>>();
   const rows = result.results;
@@ -110,6 +125,11 @@ export async function productsView(env: Env, url: URL) {
       asin: String(r.asin),
       title: (r.title as string | null) ?? null,
       bsr: r.bsr == null ? null : Number(r.bsr),
+      node: (r.node as string | null) ?? null,
+      nodeId: r.nodeId == null ? null : String(r.nodeId),
+      price: r.price == null ? null : Number(r.price),
+      rating: r.rating == null ? null : Number(r.rating),
+      reviews: r.reviews == null ? null : Number(r.reviews),
       buyBox: (r.buyBox as string | null) ?? null,
       buyBoxSeller: r.buyBoxSeller == null ? null : String(r.buyBoxSeller),
       impressions: Number(r.impressions ?? 0),

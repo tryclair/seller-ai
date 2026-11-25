@@ -141,6 +141,11 @@ export interface ProductRow extends AdTotals {
   asin: string;
   title: string | null;
   bsr: number | null;
+  node: string | null;
+  nodeId: string | null;
+  price: number | null;
+  rating: number | null;
+  reviews: number | null;
   buyBox: 'you' | 'amazon' | 'other' | 'none' | null;
   buyBoxSeller: string | null;
 }
