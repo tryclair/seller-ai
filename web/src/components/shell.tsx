@@ -9,6 +9,7 @@ import {
   MenuIcon,
   MonitorIcon,
   MoonIcon,
+  PackageIcon,
   StoreIcon,
   SettingsIcon,
   SunIcon,
@@ -30,6 +31,7 @@ import { cn } from '@/lib/utils';
 
 const NAV = [
   ['accounts', 'Accounts', StoreIcon],
+  ['products', 'Products', PackageIcon],
   ['data', 'Data', DatabaseIcon],
   ['changes', 'Changes', GitPullRequestArrowIcon],
   ['memory', 'Memory', BookOpenTextIcon],

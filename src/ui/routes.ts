@@ -13,6 +13,7 @@ import {
 } from './auth';
 import { settingsView, saveSettings, removeSetting, connectModes } from '../settings';
 import { accountsView, dataView, memoryFiles, memoryFile, trendsView } from './views';
+import { productsView } from './products';
 import {
   startConnect,
   connectState,
@@ -68,7 +69,7 @@ const PAGE_HEADERS = {
   'referrer-policy': 'no-referrer',
 };
 const landing = (to: string | null) =>
-  to && /^(accounts|data|memory|connect|integrations|changes|team|settings)$/.test(to) ? '#/' + to : '';
+  to && /^(accounts|products|data|memory|connect|integrations|changes|team|settings)$/.test(to) ? '#/' + to : '';
 async function asset(env: Env, request: Request, path: string) {
   const response = await env.ASSETS.fetch(new URL(path, request.url));
   const out = new Response(response.body, response);
@@ -145,6 +146,7 @@ export async function handleUI(request: Request, env: Env): Promise<Response> {
       });
     if (method === 'GET' && api === '/accounts') return json(await accountsView(env));
     if (method === 'GET' && api === '/trends') return json(await trendsView(env));
+    if (method === 'GET' && api === '/products') return json(await productsView(env, url));
     if (method === 'GET' && api === '/data')
       return json(await dataView(env, url.searchParams.get('accountId') ?? undefined));
     if (method === 'GET' && api === '/memory')

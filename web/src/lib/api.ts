@@ -122,3 +122,28 @@ export interface ChangeSettings {
   maxItems: number;
   chatApproval: boolean;
 }
+export interface AdTotals {
+  impressions: number;
+  clicks: number;
+  spend: number;
+  sales: number;
+  orders: number;
+}
+export interface Paged<R> {
+  rows: R[];
+  total: number;
+  page: number;
+  pageSize: number;
+  sort: string;
+  dir: 'asc' | 'desc';
+}
+export interface ProductRow extends AdTotals {
+  asin: string;
+  title: string | null;
+  bsr: number | null;
+  buyBox: 'you' | 'amazon' | 'other' | 'none' | null;
+  buyBoxSeller: string | null;
+}
+export interface ProductList extends Paged<ProductRow> {
+  window: { from: string; to: string; currency: string } | null;
+}

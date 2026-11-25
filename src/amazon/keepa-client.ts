@@ -19,6 +19,9 @@ export async function keepaProducts(env: Env, a: Account, r: Run, part: Part) {
     asin: part.asins!.join(','),
     history: '0',
     stats: '180',
+    // Adds the current Buy Box seller to stats (2 more tokens per product); the Products page
+    // shows who holds it.
+    buybox: '1',
   });
   const response = await fetch('https://api.keepa.com/product?' + params, {
     signal: AbortSignal.timeout(60000),
