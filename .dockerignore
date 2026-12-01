@@ -1,0 +1,12 @@
+node_modules
+.git
+.wrangler
+.sellerinfra
+dist
+ui
+data
+.env
+.env.*
+.dev.vars
+coverage
+*.log

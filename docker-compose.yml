@@ -1,0 +1,17 @@
+# docker compose up -d, then open http://localhost:8787 and sign in with OWNER_PASSWORD.
+# Put OWNER_PASSWORD (and any optional values below) in a .env file next to this one.
+services:
+  seller-ai:
+    build: .
+    restart: unless-stopped
+    ports:
+      - '${PORT:-8787}:8787'
+    environment:
+      OWNER_PASSWORD: ${OWNER_PASSWORD:?Set OWNER_PASSWORD in .env}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      LWA_CLIENT_ID: ${LWA_CLIENT_ID:-}
+      LWA_CLIENT_SECRET: ${LWA_CLIENT_SECRET:-}
+    volumes:
+      - seller-ai-data:/data
+volumes:
+  seller-ai-data:

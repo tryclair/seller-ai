@@ -1,0 +1,124 @@
+// The setup page talks only to /ui/api on its own origin, with the session cookie.
+export class SignedOut extends Error {}
+export const SIGNED_OUT = 'sellerinfra:signed-out';
+
+export async function api<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {
+  const response = await fetch('/ui/api' + path, {
+    ...options,
+    headers: { 'content-type': 'application/json', 'x-sellerinfra': '1', ...options.headers },
+    credentials: 'same-origin',
+  });
+  if (response.status === 401) {
+    // The app listens for this and shows the sign-in screen, whichever request noticed it.
+    window.dispatchEvent(new Event(SIGNED_OUT));
+    throw new SignedOut('Signed out');
+  }
+  const data = response.status === 204 ? {} : await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error?.message || 'Something went wrong. Try again.');
+  return data as T;
+}
+export const post = <T = unknown>(path: string, body?: unknown) =>
+  api<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) });
+
+export type State =
+  'ok' | 'running' | 'queued' | 'retrying' | 'waiting' | 'attention' | 'off' | 'syncing';
+export type ConnectMode = 'own' | 'license' | null;
+export interface Me {
+  connect: boolean;
+  modes: { ads: ConnectMode; seller: ConnectMode; vendor: ConnectMode };
+  ownApp: boolean;
+  host: 'cloudflare' | 'node';
+  countries: string[];
+  access: boolean;
+}
+export interface Settings {
+  license: { source: 'page' | 'install'; hint: string; updatedAt: string | null } | null;
+  brokerUrl: string | null;
+  ownApp: boolean;
+  adsApp: { clientId: string; secretHint: string } | null;
+  spApp: { clientId: string; secretHint: string; appId: string; draft: boolean } | null;
+  callbackUrl: string;
+  mcpUrl: string;
+}
+export type Team =
+  | { on: true; emails: string[]; teamDomain: string }
+  | { on: false; keyPage: string; signupPage: string };
+export interface Account {
+  id: string;
+  name: string;
+  businessKey: string;
+  kind: 'ads' | 'seller' | 'vendor';
+  type: string;
+  country: string;
+  currency: string;
+  status: 'ok' | 'syncing' | 'attention';
+  label: string;
+}
+export interface Trend {
+  currency: string;
+  metric: 'ads' | 'sales';
+  points: { date: string; spend: number; sales: number }[];
+}
+export interface Report {
+  accountId: string;
+  job: string;
+  name: string;
+  source: string;
+  state: State;
+  label: string;
+  days: number;
+  first: string | null;
+  rows: number;
+  through: string | null;
+  nextRun: string | null;
+  lastSuccess: string | null;
+}
+export interface MemoryFiles {
+  profile: boolean;
+  account: boolean;
+  days: string[];
+}
+export interface Integration {
+  id: string;
+  name: string;
+  blurb: string;
+  logo?: string;
+  color?: string;
+  connected: boolean;
+  fromInstall?: boolean;
+  hint?: string;
+  syncs?: boolean;
+  done: string;
+  open: { url: string; label: string };
+  steps: string[];
+  fields: { name: string; label: string; secret?: boolean; default?: string }[];
+}
+export type ChangeStatus =
+  'proposed' | 'applying' | 'applied' | 'partly_applied' | 'failed' | 'discarded';
+export interface ChangeSet {
+  id: string;
+  title: string;
+  status: ChangeStatus;
+  accountName?: string;
+  counts: { total: number; done: number; failed: number; skipped: number };
+  preview: string[];
+  createdAt: string;
+  appliedAt?: string | null;
+  decidedAt?: string | null;
+}
+export interface ChangeDetail extends ChangeSet {
+  reason: string;
+  undoOf?: string | null;
+  items: {
+    label: string;
+    undoable: boolean;
+    result?: { ok: boolean; skipped?: boolean; message?: string } | null;
+  }[];
+}
+export interface ChangeSettings {
+  maxBidChangePct: number;
+  maxBudgetIncreasePct: number;
+  maxPriceChangePct: number;
+  maxItems: number;
+  chatApproval: boolean;
+}

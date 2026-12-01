@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sellerinfra",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-17",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "limits": { "cpu_ms": 300000 },
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true },
+  // The setup page is built from web/ into ui/ before every deploy, dev run and dry run.
+  // The Worker runs first so it can check the session.
+  "build": {
+    "command": "node node_modules/vite/bin/vite.js build --config web/vite.config.ts --logLevel warn",
+    "watch_dir": "./web/src",
+  },
+  "assets": { "directory": "./ui", "binding": "ASSETS", "run_worker_first": true },
+  "workflows": [
+    { "binding": "REPORT_RUN", "name": "sellerinfra-report-run", "class_name": "ReportRun" },
+  ],
+  "r2_buckets": [{ "binding": "RAW", "bucket_name": "sellerinfra-raw" }],
+  "kv_namespaces": [
+    { "binding": "TOKENS", "id": "00000000000000000000000000000001" },
+    { "binding": "OAUTH_KV", "id": "00000000000000000000000000000002" },
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sellerinfra-db",
+      "database_id": "00000000-0000-0000-0000-000000000003",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "vars": { "MAX_ACTIVE_RUNS": "50", "MAX_ACCOUNT_RUNS": "4" },
+}

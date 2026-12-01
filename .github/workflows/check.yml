@@ -1,0 +1,42 @@
+name: Check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:workers
+      - run: npm run test:node
+      - run: npm run build
+      - run: npm run format:check
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t seller-ai .
+      - name: Start the container and wait for it to answer
+        run: |
+          docker run -d --name seller-ai -p 8787:8787 -e OWNER_PASSWORD=ci-check seller-ai
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:8787/api/health && exit 0
+            sleep 2
+          done
+          docker logs seller-ai
+          exit 1
+      - name: Check the setup page and password sign-in are served
+        run: |
+          curl -sf http://localhost:8787/ | grep -q '<div id="root">'
+          curl -sf http://localhost:8787/ui/api/signin-options | grep -q '"password":true'
+      - name: Check the logs hold no key values
+        run: |
+          docker exec seller-ai cat /data/secrets.env | cut -d= -f2 > keys.txt
+          ! docker logs seller-ai 2>&1 | grep -F -f keys.txt

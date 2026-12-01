@@ -1,0 +1,27 @@
+import { c, defineJob } from './types';
+export default defineJob({
+  name: 'ads_portfolio',
+  version: 1,
+  accountKind: 'ads',
+  provider: 'ads',
+  acquisition: 'direct',
+  schedule: 'weekly',
+  partitionKind: 'snapshot',
+  lookbackDays: 0,
+  windowDays: 1,
+  lagDays: 1,
+  refreshDays: 1,
+  write: 'snapshot',
+  columns: {
+    portfolio_id: c('text', 'portfolioId'),
+    name: c('text', 'name'),
+    in_budget: c('boolean', 'inBudget'),
+    state: c('text', 'state'),
+    budget: c('jsonb', 'budget'),
+  },
+  key: ['portfolio_id'],
+  format: 'json',
+  jsonPaths: ['$.portfolios.*'],
+  dependencies: [],
+  description: 'Complete current portfolio snapshot.',
+});

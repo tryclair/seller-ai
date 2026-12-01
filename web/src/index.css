@@ -1,0 +1,148 @@
+@import '@fontsource-variable/inter';
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.65rem;
+  --background: oklch(0.985 0.002 260);
+  --foreground: oklch(0.2 0.015 265);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.47 0.2 274);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.965 0.005 265);
+  --secondary-foreground: oklch(0.25 0.02 265);
+  --muted: oklch(0.965 0.005 265);
+  --muted-foreground: oklch(0.52 0.02 265);
+  --accent: oklch(0.955 0.012 274);
+  --accent-foreground: oklch(0.3 0.08 274);
+  --destructive: oklch(0.56 0.21 27);
+  --border: oklch(0.92 0.006 265);
+  --input: oklch(0.9 0.008 265);
+  --ring: oklch(0.6 0.17 274);
+  --success: oklch(0.56 0.14 155);
+  --warning: oklch(0.68 0.15 65);
+  --info: oklch(0.55 0.17 260);
+  --chart-1: oklch(0.55 0.2 274);
+  --chart-2: oklch(0.68 0.14 170);
+  --sidebar: oklch(0.975 0.003 265);
+}
+
+.dark {
+  --background: oklch(0.16 0.01 265);
+  --foreground: oklch(0.96 0.005 265);
+  --card: oklch(0.2 0.012 265);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.21 0.012 265);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.68 0.16 274);
+  --primary-foreground: oklch(0.16 0.01 265);
+  --secondary: oklch(0.26 0.012 265);
+  --secondary-foreground: oklch(0.94 0.005 265);
+  --muted: oklch(0.25 0.012 265);
+  --muted-foreground: oklch(0.7 0.015 265);
+  --accent: oklch(0.28 0.04 274);
+  --accent-foreground: oklch(0.93 0.03 274);
+  --destructive: oklch(0.66 0.19 25);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.62 0.15 274);
+  --success: oklch(0.72 0.15 155);
+  --warning: oklch(0.78 0.14 70);
+  --info: oklch(0.72 0.13 255);
+  --chart-1: oklch(0.7 0.16 274);
+  --chart-2: oklch(0.75 0.13 170);
+  --sidebar: oklch(0.18 0.011 265);
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-sidebar: var(--sidebar);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+}
+
+/* Memory files are Markdown rendered by lib/markdown.js. */
+.prose-md {
+  @apply text-[15px] leading-7;
+  h1 {
+    @apply mt-1 mb-3 text-2xl font-semibold tracking-tight;
+  }
+  h2 {
+    @apply mt-6 mb-2 text-lg font-semibold;
+  }
+  h3 {
+    @apply mt-5 mb-1 text-base font-semibold;
+  }
+  p {
+    @apply mb-3;
+  }
+  ul,
+  ol {
+    @apply mb-3 pl-6;
+  }
+  ul {
+    @apply list-disc;
+  }
+  ol {
+    @apply list-decimal;
+  }
+  li {
+    @apply my-1;
+  }
+  code {
+    @apply bg-muted rounded px-1.5 py-0.5 font-mono text-[13px];
+  }
+  pre {
+    @apply bg-muted mb-3 overflow-x-auto rounded-lg p-3;
+  }
+  pre code {
+    @apply bg-transparent p-0;
+  }
+}

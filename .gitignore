@@ -1,0 +1,23 @@
+node_modules/
+.wrangler/
+dist/
+# Built from web/ by Vite.
+/ui/
+coverage/
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+*.log
+.DS_Store
+
+.sellerinfra/
+wrangler.local.json
+
+/account.json
+/account.*.json
+
+# Node and Docker installs keep their database and raw files here.
+/data/

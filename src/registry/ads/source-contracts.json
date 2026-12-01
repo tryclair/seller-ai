@@ -1,0 +1,1874 @@
+{
+  "SP_ADVERTISED_PRODUCT": {
+    "columns": [
+      "date",
+      "advertisedAsin",
+      "campaignName",
+      "adGroupName",
+      "portfolioId",
+      "impressions",
+      "clicks",
+      "clickThroughRate",
+      "costPerClick",
+      "spend",
+      "sales14d",
+      "acosClicks14d",
+      "roasClicks14d",
+      "unitsSoldClicks14d",
+      "campaignId",
+      "adGroupId",
+      "adId"
+    ],
+    "fields": {
+      "report_date": {
+        "type": "date",
+        "source": [
+          "date"
+        ]
+      },
+      "portfolio": {
+        "type": "text",
+        "source": [
+          "portfolioId"
+        ]
+      },
+      "campaign_id": {
+        "type": "text",
+        "source": [
+          "campaignId"
+        ]
+      },
+      "ad_group_id": {
+        "type": "text",
+        "source": [
+          "adGroupId"
+        ]
+      },
+      "ad_id": {
+        "type": "text",
+        "source": [
+          "adId"
+        ]
+      },
+      "currency": {
+        "type": "text",
+        "source": []
+      },
+      "campaign": {
+        "type": "text",
+        "source": [
+          "campaignName"
+        ]
+      },
+      "ad_group": {
+        "type": "text",
+        "source": [
+          "adGroupName"
+        ]
+      },
+      "country": {
+        "type": "text",
+        "source": []
+      },
+      "asin": {
+        "type": "text",
+        "source": [
+          "advertisedAsin"
+        ]
+      },
+      "impressions": {
+        "type": "bigint",
+        "source": [
+          "impressions"
+        ]
+      },
+      "clicks": {
+        "type": "bigint",
+        "source": [
+          "clicks"
+        ]
+      },
+      "ctr": {
+        "type": "numeric",
+        "source": [
+          "clickThroughRate"
+        ]
+      },
+      "cpc": {
+        "type": "numeric",
+        "source": [
+          "costPerClick"
+        ]
+      },
+      "spend": {
+        "type": "numeric",
+        "source": [
+          "spend"
+        ]
+      },
+      "sales": {
+        "type": "numeric",
+        "source": [
+          "sales14d"
+        ]
+      },
+      "acos_pct": {
+        "type": "numeric",
+        "source": [
+          "acosClicks14d"
+        ]
+      },
+      "roas": {
+        "type": "numeric",
+        "source": [
+          "roasClicks14d"
+        ]
+      },
+      "orders": {
+        "type": "bigint",
+        "source": [
+          "unitsSoldClicks14d"
+        ]
+      },
+      "units": {
+        "type": "bigint",
+        "source": [
+          "unitsSoldClicks14d"
+        ]
+      }
+    }
+  },
+  "SP_CAMPAIGN": {
+    "columns": [
+      "date",
+      "campaignId",
+      "campaignName",
+      "campaignStatus",
+      "campaignBiddingStrategy",
+      "campaignBudgetAmount",
+      "impressions",
+      "clicks",
+      "clickThroughRate",
+      "costPerClick",
+      "spend",
+      "sales14d",
+      "acosClicks14d",
+      "roasClicks14d",
+      "unitsSoldClicks14d"
+    ],
+    "fields": {
+      "report_date": {
+        "type": "date",
+        "source": [
+          "date"
+        ]
+      },
+      "campaign": {
+        "type": "text",
+        "source": [
+          "campaignName"
+        ]
+      },
+      "campaign_id": {
+        "type": "text",
+        "source": [
+          "campaignId"
+        ]
+      },
+      "status": {
+        "type": "text",
+        "source": [
+          "campaignStatus"
+        ]
+      },
+      "budget": {
+        "type": "numeric",
+        "source": [
+          "campaignBudgetAmount"
+        ]
+      },
+      "bidding_strategy": {
+        "type": "text",
+        "source": [
+          "campaignBiddingStrategy"
+        ]
+      },
+      "impressions": {
+        "type": "bigint",
+        "source": [
+          "impressions"
+        ]
+      },
+      "clicks": {
+        "type": "bigint",
+        "source": [
+          "clicks"
+        ]
+      },
+      "ctr": {
+        "type": "numeric",
+        "source": [
+          "clickThroughRate"
+        ]
+      },
+      "spend": {
+        "type": "numeric",
+        "source": [
+          "spend"
+        ]
+      },
+      "cpc": {
+        "type": "numeric",
+        "source": [
+          "costPerClick"
+        ]
+      },
+      "orders": {
+        "type": "bigint",
+        "source": [
+          "unitsSoldClicks14d"
+        ]
+      },
+      "acos_pct": {
+        "type": "numeric",
+        "source": [
+          "acosClicks14d"
+        ]
+      },
+      "roas": {
+        "type": "numeric",
+        "source": [
+          "roasClicks14d"
+        ]
+      },
+      "sales": {
+        "type": "numeric",
+        "source": [
+          "sales14d"
+        ]
+      }
+    }
+  },
+  "SP_CAMPAIGN_PLACEMENT": {
+    "columns": [
+      "date",
+      "campaignId",
+      "campaignName",
+      "placementClassification",
+      "impressions",
+      "clicks",
+      "cost"
+    ],
+    "fields": {
+      "report_date": {
+        "type": "date",
+        "source": [
+          "date"
+        ]
+      },
+      "campaign_id": {
+        "type": "text",
+        "source": [
+          "campaignId"
+        ]
+      },
+      "campaign": {
+        "type": "text",
+        "source": [
+          "campaignName"
+        ]
+      },
+      "placement_classification": {
+        "type": "text",
+        "source": [
+          "placementClassification"
+        ]
+      },
+      "impressions": {
+        "type": "bigint",
+        "source": [
+          "impressions"
+        ]
+      },
+      "clicks": {
+        "type": "bigint",
+        "source": [
+          "clicks"
+        ]
+      },
+      "cost": {
+        "type": "numeric",
+        "source": [
+          "cost"
+        ]
+      }
+    }
+  },
+  "SP_TARGET": {
+    "columns": [
+      "date",
+      "campaignId",
+      "campaignName",
+      "adGroupName",
+      "targeting",
+      "matchType",
+      "portfolioId",
+      "impressions",
+      "clicks",
+      "clickThroughRate",
+      "costPerClick",
+      "sales14d",
+      "cost",
+      "acosClicks14d",
+      "roasClicks14d",
+      "unitsSoldClicks14d",
+      "adGroupId",
+      "keywordId"
+    ],
+    "fields": {
+      "report_date": {
+        "type": "date",
+        "source": [
+          "date"
+        ]
+      },
+      "portfolio": {
+        "type": "text",
+        "source": [
+          "portfolioId"
+        ]
+      },
+      "currency": {
+        "type": "text",
+        "source": []
+      },
+      "campaign_id": {
+        "type": "text",
+        "source": [
+          "campaignId"
+        ]
+      },
+      "ad_group_id": {
+        "type": "text",
+        "source": [
+          "adGroupId"
+        ]
+      },
+      "keyword_id": {
+        "type": "text",
+        "source": [
+          "keywordId"
+        ]
+      },
+      "campaign": {
+        "type": "text",
+        "source": [
+          "campaignName"
+        ]
+      },
+      "ad_group": {
+        "type": "text",
+        "source": [
+          "adGroupName"
+        ]
+      },
+      "targeting": {
+        "type": "text",
+        "source": [
+          "targeting"
+        ]
+      },
+      "match_type": {
+        "type": "text",
+        "source": [
+          "matchType"
+        ]
+      },
+      "impressions": {
+        "type": "bigint",
+        "source": [
+          "impressions"
+        ]
+      },
+      "clicks": {
+        "type": "bigint",
+        "source": [
+          "clicks"
+        ]
+      },
+      "ctr": {
+        "type": "numeric",
+        "source": [
+          "clickThroughRate"
+        ]
+      },
+      "cpc": {
+        "type": "numeric",
+        "source": [
+          "costPerClick"
+        ]
+      },
+      "cost": {
+        "type": "numeric",
+        "source": [
+          "cost"
+        ]
+      },
+      "acos_pct": {
+        "type": "numeric",
+        "source": [
+          "acosClicks14d"
+        ]
+      },
+      "roas": {
+        "type": "numeric",
+        "source": [
+          "roasClicks14d"
+        ]
+      },
+      "sales": {
+        "type": "numeric",
+        "source": [
+          "sales14d"
+        ]
+      },
+      "orders": {
+        "type": "bigint",
+        "source": [
+          "unitsSoldClicks14d"
+        ]
+      },
+      "units": {
+        "type": "bigint",
+        "source": [
+          "unitsSoldClicks14d"
+        ]
+      }
+    }
+  },
+  "SP_SEARCH_TERM": {
+    "columns": [
+      "date",
+      "campaignId",
+      "campaignName",
+      "adGroupName",
+      "targeting",
+      "matchType",
+      "searchTerm",
+      "portfolioId",
+      "impressions",
+      "clicks",
+      "clickThroughRate",
+      "costPerClick",
+      "spend",
+      "sales14d",
+      "purchases14d",
+      "acosClicks14d",
+      "roasClicks14d",
+      "unitsSoldClicks14d",
+      "adGroupId",
+      "keywordId"
+    ],
+    "fields": {
+      "report_date": {
+        "type": "date",
+        "source": [
+          "date"
+        ]
+      },
+      "portfolio": {
+        "type": "text",
+        "source": [
+          "portfolioId"
+        ]
+      },
+      "campaign": {
+        "type": "text",
+        "source": [
+          "campaignName"
+        ]
+      },
+      "campaign_id": {
+        "type": "text",
+        "source": [
+          "campaignId"
+        ]
+      },
+      "ad_group_id": {
+        "type": "text",
+        "source": [
+          "adGroupId"
+        ]
+      },
+      "keyword_id": {
+        "type": "text",
+        "source": [
+          "keywordId"
+        ]
+      },
+      "ad_group": {
+        "type": "text",
+        "source": [
+          "adGroupName"
+        ]
+      },
+      "targeting": {
+        "type": "text",
+        "source": [
+          "targeting"
+        ]
+      },
+      "match_type": {
+        "type": "text",
+        "source": [
+          "matchType"
+        ]
+      },
+      "search_term": {
+        "type": "text",
+        "source": [
+          "searchTerm"
+        ]
+      },
+      "impressions": {
+        "type": "bigint",
+        "source": [
+          "impressions"
+        ]
+      },
+      "clicks": {
+        "type": "bigint",
+        "source": [
+          "clicks"
+        ]
+      },
+      "ctr": {
+        "type": "numeric",
+        "source": [
+          "clickThroughRate"
+        ]
+      },
+      "cpc": {
+        "type": "numeric",
+        "source": [
+          "costPerClick"
+        ]
+      },
+      "spend": {
+        "type": "numeric",
+        "source": [
+          "spend"
+        ]
+      },
+      "acos_pct": {
+        "type": "numeric",
+        "source": [
+          "acosClicks14d"
+        ]
+      },
+      "roas": {
+        "type": "numeric",
+        "source": [
+          "roasClicks14d"
+        ]
+      },
+      "sales": {
+        "type": "numeric",
+        "source": [
+          "sales14d"
+        ]
+      },
+      "purchases": {
+        "type": "bigint",
+        "source": [
+          "purchases14d"
+        ]
+      },
+      "units": {
+        "type": "bigint",
+        "source": [
+          "unitsSoldClicks14d"
+        ]
+      }
+    }
+  },
+  "SD_ADVERTISED_PRODUCT": {
+    "columns": [
+      "date",
+      "campaignId",
+      "campaignName",
+      "adGroupName",
+      "adGroupId",
+      "adId",
+      "promotedAsin",
+      "promotedSku",
+      "impressions",
+      "clicks",
+      "cost",
+      "addToCart",
+      "addToCartRate",
+      "addToCartViews",
+      "addToCartClicks",
+      "addToList",
+      "addToListFromClicks",
+      "addToListFromViews",
+      "newToBrandPurchases",
+      "newToBrandPurchasesClicks",
+      "newToBrandSales",
+      "newToBrandSalesClicks",
+      "newToBrandUnitsSold",
+      "newToBrandUnitsSoldClicks",
+      "purchases",
+      "purchasesClicks",
+      "purchasesPromotedClicks",
+      "salesClicks",
+      "salesPromotedClicks",
+      "unitsSoldClicks",
+      "videoCompleteViews",
+      "videoFirstQuartileViews",
+      "videoMidpointViews",
+      "videoThirdQuartileViews",
+      "videoUnmutes"
+    ],
+    "fields": {
+      "report_date": {
+        "type": "date",
+        "source": [
+          "date"
+        ]
+      },
+      "portfolio": {
+        "type": "text",
+        "source": [
+          "portfolioId"
+        ]
+      },
+      "campaign_id": {
+        "type": "text",
+        "source": [
+          "campaignId"
+        ]
+      },
+      "ad_group_id": {
+        "type": "text",
+        "source": [
+          "adGroupId"
+        ]
+      },
+      "ad_id": {
+        "type": "text",
+        "source": [
+          "adId"
+        ]
+      },
+      "currency": {
+        "type": "text",
+        "source": []
+      },
+      "campaign": {
+        "type": "text",
+        "source": [
+          "campaignName"
+        ]
+      },
+      "ad_group": {
+        "type": "text",
+        "source": [
+          "adGroupName"
+        ]
+      },
+      "country": {
+        "type": "text",
+        "source": []
+      },
+      "asin": {
+        "type": "text",
+        "source": [
+          "promotedAsin"
+        ]
+      },
+      "promoted_sku": {
+        "type": "text",
+        "source": [
+          "promotedSku"
+        ]
+      },
+      "impressions": {
+        "type": "bigint",
+        "source": [
+          "impressions"
+        ]
+      },
+      "clicks": {
+        "type": "bigint",
+        "source": [
+          "clicks"
+        ]
+      },
+      "spend": {
+        "type": "numeric",
+        "source": [
+          "cost"
+        ]
+      },
+      "sales": {
+        "type": "numeric",
+        "source": [
+          "sales"
+        ]
+      },
+      "orders": {
+        "type": "bigint",
+        "source": [
+          "purchases"
+        ]
+      },
+      "units": {
+        "type": "bigint",
+        "source": [
+          "unitsSold"
+        ]
+      },
+      "add_to_cart": {
+        "type": "bigint",
+        "source": [
+          "addToCart"
+        ]
+      },
+      "add_to_cart_rate": {
+        "type": "numeric",
+        "source": [
+          "addToCartRate"
+        ]
+      },
+      "add_to_cart_views": {
+        "type": "bigint",
+        "source": [
+          "addToCartViews"
+        ]
+      },
+      "add_to_cart_clicks": {
+        "type": "bigint",
+        "source": [
+          "addToCartClicks"
+        ]
+      },
+      "add_to_list": {
+        "type": "bigint",
+        "source": [
+          "addToList"
+        ]
+      },
+      "add_to_list_from_clicks": {
+        "type": "bigint",
+        "source": [
+          "addToListFromClicks"
+        ]
+      },
+      "add_to_list_from_views": {
+        "type": "bigint",
+        "source": [
+          "addToListFromViews"
+        ]
+      },
+      "new_to_brand_purchases": {
+        "type": "bigint",
+        "source": [
+          "newToBrandPurchases"
+        ]
+      },
+      "new_to_brand_purchases_clicks": {
+        "type": "bigint",
+        "source": [
+          "newToBrandPurchasesClicks"
+        ]
+      },
+      "new_to_brand_sales": {
+        "type": "numeric",
+        "source": [
+          "newToBrandSales"
+        ]
+      },
+      "new_to_brand_sales_clicks": {
+        "type": "numeric",
+        "source": [
+          "newToBrandSalesClicks"
+        ]
+      },
+      "new_to_brand_units_sold": {
+        "type": "bigint",
+        "source": [
+          "newToBrandUnitsSold"
+        ]
+      },
+      "new_to_brand_units_sold_clicks": {
+        "type": "bigint",
+        "source": [
+          "newToBrandUnitsSoldClicks"
+        ]
+      },
+      "purchases": {
+        "type": "bigint",
+        "source": [
+          "purchases"
+        ]
+      },
+      "purchases_clicks": {
+        "type": "bigint",
+        "source": [
+          "purchasesClicks"
+        ]
+      },
+      "purchases_promoted_clicks": {
+        "type": "bigint",
+        "source": [
+          "purchasesPromotedClicks"
+        ]
+      },
+      "sales_clicks": {
+        "type": "numeric",
+        "source": [
+          "salesClicks"
+        ]
+      },
+      "sales_promoted_clicks": {
+        "type": "numeric",
+        "source": [
+          "salesPromotedClicks"
+        ]
+      },
+      "units_sold_clicks": {
+        "type": "bigint",
+        "source": [
+          "unitsSoldClicks"
+        ]
+      },
+      "video_complete_views": {
+        "type": "bigint",
+        "source": [
+          "videoCompleteViews"
+        ]
+      },
+      "video_first_quartile_views": {
+        "type": "bigint",
+        "source": [
+          "videoFirstQuartileViews"
+        ]
+      },
+      "video_midpoint_views": {
+        "type": "bigint",
+        "source": [
+          "videoMidpointViews"
+        ]
+      },
+      "video_third_quartile_views": {
+        "type": "bigint",
+        "source": [
+          "videoThirdQuartileViews"
+        ]
+      },
+      "video_unmutes": {
+        "type": "bigint",
+        "source": [
+          "videoUnmutes"
+        ]
+      }
+    }
+  },
+  "SD_CAMPAIGN": {
+    "columns": [
+      "date",
+      "campaignId",
+      "campaignName",
+      "campaignStatus",
+      "campaignBudgetAmount",
+      "campaignBudgetCurrencyCode",
+      "costType",
+      "impressions",
+      "clicks",
+      "cost",
+      "sales",
+      "addToCart",
+      "addToCartClicks",
+      "brandedSearches",
+      "brandedSearchesClicks",
+      "newToBrandSales",
+      "newToBrandSalesClicks",
+      "purchases",
+      "unitsSold"
+    ],
+    "fields": {
+      "report_date": {
+        "type": "date",
+        "source": [
+          "date"
+        ]
+      },
+      "campaign_id": {
+        "type": "text",
+        "source": [
+          "campaignId"
+        ]
+      },
+      "campaign": {
+        "type": "text",
+        "source": [
+          "campaignName"
+        ]
+      },
+      "campaign_status": {
+        "type": "text",
+        "source": [
+          "campaignStatus"
+        ]
+      },
+      "campaign_budget_amount": {
+        "type": "numeric",
+        "source": [
+          "campaignBudgetAmount"
+        ]
+      },
+      "campaign_budget_currency_code": {
+        "type": "text",
+        "source": [
+          "campaignBudgetCurrencyCode"
+        ]
+      },
+      "campaign_budget_type": {
+        "type": "text",
+        "source": [
+          "campaignBudgetType"
+        ]
+      },
+      "cost_type": {
+        "type": "text",
+        "source": [
+          "costType"
+        ]
+      },
+      "impressions": {
+        "type": "bigint",
+        "source": [
+          "impressions"
+        ]
+      },
+      "clicks": {
+        "type": "bigint",
+        "source": [
+          "clicks"
+        ]
+      },
+      "cost": {
+        "type": "numeric",
+        "source": [
+          "cost"
+        ]
+      },
+      "sales": {
+        "type": "numeric",
+        "source": [
+          "sales"
+        ]
+      },
+      "add_to_cart": {
+        "type": "bigint",
+        "source": [
+          "addToCart"
+        ]
+      },
+      "add_to_cart_clicks": {
+        "type": "bigint",
+        "source": [
+          "addToCartClicks"
+        ]
+      },
+      "branded_searches": {
+        "type": "bigint",
+        "source": [
+          "brandedSearches"
+        ]
+      },
+      "branded_searches_clicks": {
+        "type": "bigint",
+        "source": [
+          "brandedSearchesClicks"
+        ]
+      },
+      "new_to_brand_sales": {
+        "type": "numeric",
+        "source": [
+          "newToBrandSales"
+        ]
+      },
+      "new_to_brand_sales_clicks": {
+        "type": "numeric",
+        "source": [
+          "newToBrandSalesClicks"
+        ]
+      },
+      "purchases": {
+        "type": "bigint",
+        "source": [
+          "purchases"
+        ]
+      },
+      "units_sold": {
+        "type": "bigint",
+        "source": [
+          "unitsSold"
+        ]
+      },
+      "top_of_search_impression_share": {
+        "type": "numeric",
+        "source": [
+          "topOfSearchImpressionShare"
+        ]
+      }
+    }
+  },
+  "SB_AD": {
+    "columns": [
+      "date",
+      "campaignId",
+      "campaignName",
+      "campaignStatus",
+      "adGroupId",
+      "adGroupName",
+      "adId",
+      "impressions",
+      "clicks",
+      "cost",
+      "purchases",
+      "sales",
+      "unitsSold"
+    ],
+    "fields": {
+      "report_date": {
+        "type": "date",
+        "source": [
+          "date"
+        ]
+      },
+      "campaign_id": {
+        "type": "text",
+        "source": [
+          "campaignId"
+        ]
+      },
+      "campaign": {
+        "type": "text",
+        "source": [
+          "campaignName"
+        ]
+      },
+      "campaign_status": {
+        "type": "text",
+        "source": [
+          "campaignStatus"
+        ]
+      },
+      "ad_group_id": {
+        "type": "text",
+        "source": [
+          "adGroupId"
+        ]
+      },
+      "ad_group": {
+        "type": "text",
+        "source": [
+          "adGroupName"
+        ]
+      },
+      "ad_id": {
+        "type": "text",
+        "source": [
+          "adId"
+        ]
+      },
+      "impressions": {
+        "type": "bigint",
+        "source": [
+          "impressions"
+        ]
+      },
+      "clicks": {
+        "type": "bigint",
+        "source": [
+          "clicks"
+        ]
+      },
+      "cost": {
+        "type": "numeric",
+        "source": [
+          "cost"
+        ]
+      },
+      "purchases": {
+        "type": "bigint",
+        "source": [
+          "purchases"
+        ]
+      },
+      "sales": {
+        "type": "numeric",
+        "source": [
+          "sales"
+        ]
+      },
+      "units_sold": {
+        "type": "bigint",
+        "source": [
+          "unitsSold"
+        ]
+      }
+    }
+  },
+  "SB_SEARCH_TERM": {
+    "columns": [
+      "date",
+      "campaignId",
+      "campaignName",
+      "campaignStatus",
+      "adGroupId",
+      "adGroupName",
+      "keywordId",
+      "keywordText",
+      "keywordBid",
+      "matchType",
+      "searchTerm",
+      "impressions",
+      "clicks",
+      "cost",
+      "purchases",
+      "sales",
+      "unitsSold"
+    ],
+    "fields": {
+      "report_date": {
+        "type": "date",
+        "source": [
+          "date"
+        ]
+      },
+      "campaign_id": {
+        "type": "text",
+        "source": [
+          "campaignId"
+        ]
+      },
+      "campaign": {
+        "type": "text",
+        "source": [
+          "campaignName"
+        ]
+      },
+      "campaign_status": {
+        "type": "text",
+        "source": [
+          "campaignStatus"
+        ]
+      },
+      "ad_group_id": {
+        "type": "text",
+        "source": [
+          "adGroupId"
+        ]
+      },
+      "ad_group": {
+        "type": "text",
+        "source": [
+          "adGroupName"
+        ]
+      },
+      "keyword_id": {
+        "type": "text",
+        "source": [
+          "keywordId"
+        ]
+      },
+      "keyword_text": {
+        "type": "text",
+        "source": [
+          "keywordText"
+        ]
+      },
+      "match_type": {
+        "type": "text",
+        "source": [
+          "matchType"
+        ]
+      },
+      "search_term": {
+        "type": "text",
+        "source": [
+          "searchTerm"
+        ]
+      },
+      "keyword_bid": {
+        "type": "numeric",
+        "source": [
+          "keywordBid"
+        ]
+      },
+      "impressions": {
+        "type": "bigint",
+        "source": [
+          "impressions"
+        ]
+      },
+      "clicks": {
+        "type": "bigint",
+        "source": [
+          "clicks"
+        ]
+      },
+      "cost": {
+        "type": "numeric",
+        "source": [
+          "cost"
+        ]
+      },
+      "purchases": {
+        "type": "bigint",
+        "source": [
+          "purchases"
+        ]
+      },
+      "sales": {
+        "type": "numeric",
+        "source": [
+          "sales"
+        ]
+      },
+      "units_sold": {
+        "type": "bigint",
+        "source": [
+          "unitsSold"
+        ]
+      }
+    }
+  },
+  "SB_ADVERTISED_PRODUCT": {
+    "columns": [
+      "campaignId",
+      "adGroupId",
+      "date",
+      "campaignBudgetCurrencyCode",
+      "campaignName",
+      "campaignPriceTypeCode",
+      "adGroupName",
+      "attributionType",
+      "purchasedAsin",
+      "ordersClicks14d",
+      "productName",
+      "productCategory",
+      "sales14d",
+      "salesClicks14d",
+      "orders14d",
+      "unitsSold14d",
+      "newToBrandSales14d",
+      "newToBrandPurchases14d",
+      "newToBrandUnitsSold14d",
+      "newToBrandSalesPercentage14d",
+      "newToBrandPurchasesPercentage14d",
+      "newToBrandUnitsSoldPercentage14d",
+      "unitsSoldClicks14d",
+      "kindleEditionNormalizedPagesRead14d",
+      "kindleEditionNormalizedPagesRoyalties14d"
+    ],
+    "fields": {
+      "report_date": {
+        "type": "date",
+        "source": [
+          "date"
+        ]
+      },
+      "campaign_id": {
+        "type": "text",
+        "source": [
+          "campaignId"
+        ]
+      },
+      "ad_group_id": {
+        "type": "text",
+        "source": [
+          "adGroupId"
+        ]
+      },
+      "campaign_budget_currency_code": {
+        "type": "text",
+        "source": [
+          "campaignBudgetCurrencyCode"
+        ]
+      },
+      "campaign": {
+        "type": "text",
+        "source": [
+          "campaignName"
+        ]
+      },
+      "campaign_price_type_code": {
+        "type": "text",
+        "source": [
+          "campaignPriceTypeCode"
+        ]
+      },
+      "ad_group": {
+        "type": "text",
+        "source": [
+          "adGroupName"
+        ]
+      },
+      "attribution_type": {
+        "type": "text",
+        "source": [
+          "attributionType"
+        ]
+      },
+      "asin": {
+        "type": "text",
+        "source": [
+          "purchasedAsin"
+        ]
+      },
+      "orders_clicks_14d": {
+        "type": "bigint",
+        "source": [
+          "ordersClicks14d"
+        ]
+      },
+      "product_name": {
+        "type": "text",
+        "source": [
+          "productName"
+        ]
+      },
+      "product_category": {
+        "type": "text",
+        "source": [
+          "productCategory"
+        ]
+      },
+      "sales_14d": {
+        "type": "numeric",
+        "source": [
+          "sales14d"
+        ]
+      },
+      "sales_clicks_14d": {
+        "type": "numeric",
+        "source": [
+          "salesClicks14d"
+        ]
+      },
+      "orders_14d": {
+        "type": "bigint",
+        "source": [
+          "orders14d"
+        ]
+      },
+      "units_sold_14d": {
+        "type": "bigint",
+        "source": [
+          "unitsSold14d"
+        ]
+      },
+      "new_to_brand_sales_14d": {
+        "type": "numeric",
+        "source": [
+          "newToBrandSales14d"
+        ]
+      },
+      "new_to_brand_purchases_14d": {
+        "type": "bigint",
+        "source": [
+          "newToBrandPurchases14d"
+        ]
+      },
+      "new_to_brand_units_sold_14d": {
+        "type": "bigint",
+        "source": [
+          "newToBrandUnitsSold14d"
+        ]
+      },
+      "new_to_brand_sales_percentage_14d": {
+        "type": "numeric",
+        "source": [
+          "newToBrandSalesPercentage14d"
+        ]
+      },
+      "new_to_brand_purchases_percentage_14d": {
+        "type": "numeric",
+        "source": [
+          "newToBrandPurchasesPercentage14d"
+        ]
+      },
+      "new_to_brand_units_sold_percentage_14d": {
+        "type": "numeric",
+        "source": [
+          "newToBrandUnitsSoldPercentage14d"
+        ]
+      },
+      "units_sold_clicks_14d": {
+        "type": "bigint",
+        "source": [
+          "unitsSoldClicks14d"
+        ]
+      },
+      "kindle_edition_normalized_pages_read_14d": {
+        "type": "bigint",
+        "source": [
+          "kindleEditionNormalizedPagesRead14d"
+        ]
+      },
+      "kindle_edition_normalized_pages_royalties_14d": {
+        "type": "numeric",
+        "source": [
+          "kindleEditionNormalizedPagesRoyalties14d"
+        ]
+      }
+    }
+  },
+  "SB_CAMPAIGN": {
+    "columns": [
+      "date",
+      "campaignId",
+      "campaignName",
+      "campaignStatus",
+      "campaignBudgetAmount",
+      "campaignBudgetCurrencyCode",
+      "campaignBudgetType",
+      "costType",
+      "impressions",
+      "clicks",
+      "cost",
+      "sales",
+      "addToCart",
+      "addToCartClicks",
+      "brandedSearches",
+      "brandedSearchesClicks",
+      "newToBrandSales",
+      "newToBrandSalesClicks",
+      "purchases",
+      "unitsSold",
+      "topOfSearchImpressionShare"
+    ],
+    "fields": {
+      "report_date": {
+        "type": "date",
+        "source": [
+          "date"
+        ]
+      },
+      "campaign_id": {
+        "type": "text",
+        "source": [
+          "campaignId"
+        ]
+      },
+      "campaign": {
+        "type": "text",
+        "source": [
+          "campaignName"
+        ]
+      },
+      "campaign_status": {
+        "type": "text",
+        "source": [
+          "campaignStatus"
+        ]
+      },
+      "campaign_budget_amount": {
+        "type": "numeric",
+        "source": [
+          "campaignBudgetAmount"
+        ]
+      },
+      "campaign_budget_currency_code": {
+        "type": "text",
+        "source": [
+          "campaignBudgetCurrencyCode"
+        ]
+      },
+      "campaign_budget_type": {
+        "type": "text",
+        "source": [
+          "campaignBudgetType"
+        ]
+      },
+      "cost_type": {
+        "type": "text",
+        "source": [
+          "costType"
+        ]
+      },
+      "impressions": {
+        "type": "bigint",
+        "source": [
+          "impressions"
+        ]
+      },
+      "clicks": {
+        "type": "bigint",
+        "source": [
+          "clicks"
+        ]
+      },
+      "cost": {
+        "type": "numeric",
+        "source": [
+          "cost"
+        ]
+      },
+      "sales": {
+        "type": "numeric",
+        "source": [
+          "sales"
+        ]
+      },
+      "add_to_cart": {
+        "type": "bigint",
+        "source": [
+          "addToCart"
+        ]
+      },
+      "add_to_cart_clicks": {
+        "type": "bigint",
+        "source": [
+          "addToCartClicks"
+        ]
+      },
+      "branded_searches": {
+        "type": "bigint",
+        "source": [
+          "brandedSearches"
+        ]
+      },
+      "branded_searches_clicks": {
+        "type": "bigint",
+        "source": [
+          "brandedSearchesClicks"
+        ]
+      },
+      "new_to_brand_sales": {
+        "type": "numeric",
+        "source": [
+          "newToBrandSales"
+        ]
+      },
+      "new_to_brand_sales_clicks": {
+        "type": "numeric",
+        "source": [
+          "newToBrandSalesClicks"
+        ]
+      },
+      "purchases": {
+        "type": "bigint",
+        "source": [
+          "purchases"
+        ]
+      },
+      "units_sold": {
+        "type": "bigint",
+        "source": [
+          "unitsSold"
+        ]
+      },
+      "top_of_search_impression_share": {
+        "type": "numeric",
+        "source": [
+          "topOfSearchImpressionShare"
+        ]
+      }
+    }
+  },
+  "SB_CAMPAIGN_PLACEMENT": {
+    "columns": [
+      "date",
+      "campaignId",
+      "campaignName",
+      "placementClassification",
+      "impressions",
+      "clicks",
+      "cost"
+    ],
+    "fields": {
+      "report_date": {
+        "type": "date",
+        "source": [
+          "date"
+        ]
+      },
+      "campaign_id": {
+        "type": "text",
+        "source": [
+          "campaignId"
+        ]
+      },
+      "campaign": {
+        "type": "text",
+        "source": [
+          "campaignName"
+        ]
+      },
+      "placement_classification": {
+        "type": "text",
+        "source": [
+          "placementClassification"
+        ]
+      },
+      "impressions": {
+        "type": "bigint",
+        "source": [
+          "impressions"
+        ]
+      },
+      "clicks": {
+        "type": "bigint",
+        "source": [
+          "clicks"
+        ]
+      },
+      "cost": {
+        "type": "numeric",
+        "source": [
+          "cost"
+        ]
+      }
+    }
+  },
+  "SB_TARGETING": {
+    "columns": [
+      "date",
+      "campaignId",
+      "campaignName",
+      "adGroupId",
+      "adGroupName",
+      "keywordId",
+      "keywordText",
+      "matchType",
+      "targetingId",
+      "targetingExpression",
+      "targetingText",
+      "targetingType",
+      "impressions",
+      "clicks",
+      "cost",
+      "sales",
+      "purchases",
+      "unitsSold",
+      "campaignBudgetCurrencyCode"
+    ],
+    "fields": {
+      "report_date": {
+        "type": "date",
+        "source": [
+          "date"
+        ]
+      },
+      "portfolio": {
+        "type": "text",
+        "source": []
+      },
+      "currency": {
+        "type": "text",
+        "source": [
+          "campaignBudgetCurrencyCode"
+        ]
+      },
+      "campaign_id": {
+        "type": "text",
+        "source": [
+          "campaignId"
+        ]
+      },
+      "ad_group_id": {
+        "type": "text",
+        "source": [
+          "adGroupId"
+        ]
+      },
+      "keyword_id": {
+        "type": "text",
+        "source": [
+          "keywordId"
+        ]
+      },
+      "targeting_id": {
+        "type": "text",
+        "source": [
+          "targetingId"
+        ]
+      },
+      "campaign": {
+        "type": "text",
+        "source": [
+          "campaignName"
+        ]
+      },
+      "ad_group": {
+        "type": "text",
+        "source": [
+          "adGroupName"
+        ]
+      },
+      "targeting": {
+        "type": "text",
+        "source": []
+      },
+      "match_type": {
+        "type": "text",
+        "source": [
+          "matchType"
+        ]
+      },
+      "impressions": {
+        "type": "bigint",
+        "source": []
+      },
+      "clicks": {
+        "type": "bigint",
+        "source": []
+      },
+      "ctr": {
+        "type": "numeric",
+        "source": []
+      },
+      "cpc": {
+        "type": "numeric",
+        "source": []
+      },
+      "cost": {
+        "type": "numeric",
+        "source": []
+      },
+      "sales": {
+        "type": "numeric",
+        "source": [
+          "sales"
+        ]
+      },
+      "orders": {
+        "type": "bigint",
+        "source": [
+          "purchases"
+        ]
+      },
+      "units": {
+        "type": "bigint",
+        "source": [
+          "unitsSold"
+        ]
+      }
+    }
+  },
+  "SD_TARGETING": {
+    "columns": [
+      "date",
+      "campaignId",
+      "campaignName",
+      "adGroupId",
+      "adGroupName",
+      "targetingId",
+      "targetingExpression",
+      "targetingText",
+      "impressions",
+      "clicks",
+      "cost",
+      "sales",
+      "purchases",
+      "unitsSold",
+      "campaignBudgetCurrencyCode"
+    ],
+    "fields": {
+      "report_date": {
+        "type": "date",
+        "source": [
+          "date"
+        ]
+      },
+      "portfolio": {
+        "type": "text",
+        "source": []
+      },
+      "currency": {
+        "type": "text",
+        "source": [
+          "campaignBudgetCurrencyCode"
+        ]
+      },
+      "campaign_id": {
+        "type": "text",
+        "source": [
+          "campaignId"
+        ]
+      },
+      "ad_group_id": {
+        "type": "text",
+        "source": [
+          "adGroupId"
+        ]
+      },
+      "targeting_id": {
+        "type": "text",
+        "source": [
+          "targetingId"
+        ]
+      },
+      "campaign": {
+        "type": "text",
+        "source": [
+          "campaignName"
+        ]
+      },
+      "ad_group": {
+        "type": "text",
+        "source": [
+          "adGroupName"
+        ]
+      },
+      "targeting": {
+        "type": "text",
+        "source": []
+      },
+      "impressions": {
+        "type": "bigint",
+        "source": []
+      },
+      "clicks": {
+        "type": "bigint",
+        "source": []
+      },
+      "ctr": {
+        "type": "numeric",
+        "source": []
+      },
+      "cpc": {
+        "type": "numeric",
+        "source": []
+      },
+      "cost": {
+        "type": "numeric",
+        "source": []
+      },
+      "sales": {
+        "type": "numeric",
+        "source": [
+          "sales"
+        ]
+      },
+      "orders": {
+        "type": "bigint",
+        "source": [
+          "purchases"
+        ]
+      },
+      "units": {
+        "type": "bigint",
+        "source": [
+          "unitsSold"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+# The password you use to sign in to your setup page. Pick one now.
+OWNER_PASSWORD=
+
+# Everything below is optional.
+# The install keys (TOKEN_ENC_KEY, ADMIN_API_KEY, MCP_ACCESS_KEY) are made for you on deploy.
+# For local `npm run dev`, copy this file to .dev.vars, run `npm run migrate:local`, and set them:
+#   TOKEN_ENC_KEY=<openssl rand -base64 32>
+#   ADMIN_API_KEY=<openssl rand -hex 32>
+#   MCP_ACCESS_KEY=<openssl rand -hex 32>
+# Your own Amazon app, instead of a license added on the setup page:
+#   LWA_CLIENT_ID=
+#   LWA_CLIENT_SECRET=

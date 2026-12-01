@@ -1,0 +1,6 @@
+{
+  "name": "sellerinfra-skills",
+  "version": "0.1.0",
+  "description": "Amazon seller playbooks for advertising, listings, images, research, launches and account health, built to run on Sellerinfra data.",
+  "author": { "name": "Sellerinfra" }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "sellerinfra",
+  "owner": {
+    "name": "Sellerinfra"
+  },
+  "description": "Sellerinfra seller playbooks for Claude.",
+  "plugins": [
+    {
+      "name": "sellerinfra-skills",
+      "source": "./sellerinfra-skills",
+      "description": "Amazon seller playbooks that run on Sellerinfra data."
+    }
+  ]
+}
