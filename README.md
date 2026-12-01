@@ -4,7 +4,7 @@
 
 **Your own AI-first seller platform, running on infrastructure you own.**
 
-Open source, by [Clair](https://ownyouramz.com). Built for Amazon brands, sellers
+Open source, by [Clair](https://tryclair.com). Built for Amazon brands, sellers
 and agencies.
 
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
@@ -13,7 +13,7 @@ and agencies.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/tryclair/seller-ai)
 
-[What it is](#what-is-seller-ai) · [How it works](#how-it-works) · [Install](#install-it-for-your-business) · [Technical docs](#technical-documentation) · [Contributing](#contributing) · [ownyouramz.com](https://ownyouramz.com)
+[What it is](#what-is-seller-ai) · [How it works](#how-it-works) · [Install](#install-it-for-your-business) · [Technical docs](#technical-documentation) · [Support](#support) · [Contributing](#contributing) · [tryclair.com](https://tryclair.com)
 
 </div>
 
@@ -21,7 +21,7 @@ and agencies.
 
 ## What is Seller AI?
 
-Seller AI by [Clair](https://ownyouramz.com) is an open-source tool for deploying
+Seller AI by [Clair](https://tryclair.com) is an open-source tool for deploying
 your own AI-first seller platform for your Amazon business. You install it once,
 in a cloud account or on a server that belongs to you. From then on it collects
 your Amazon advertising, sales and finance data every day, keeps all of it, and
@@ -211,6 +211,10 @@ waits. You don't have to set them up first.
 
 A license key lets setup use Clair's approved Amazon apps. You sign in to Amazon
 in the browser and never handle app secrets. Clair never sees your data.
+
+Don't have one? Email [dhiraj@tryclair.com](mailto:dhiraj@tryclair.com) with
+your business name and the Amazon marketplaces you sell in. You can deploy first
+and paste the key on the **Settings** page when it arrives.
 
 1. **Get the code and start setup.**
 
@@ -578,6 +582,16 @@ See [validation and load limits](docs/validation.md) for the exact boundary.
 - **More integrations.** Each outside service is one file. See
   [adding an integration](docs/integrations.md).
 
+## Support
+
+- **Questions, setup help or a license key:** email
+  [dhiraj@tryclair.com](mailto:dhiraj@tryclair.com).
+- **Bugs and feature requests:** open an
+  [issue](https://github.com/tryclair/seller-ai/issues).
+- **Security problems:** report them privately. See [SECURITY.md](SECURITY.md).
+- **Websites:** [tryclair.com](https://tryclair.com) and
+  [ownyouramz.com](https://ownyouramz.com).
+
 ## Contributing
 
 Contributions are welcome: new report types, integrations, playbooks, fixes
@@ -609,8 +623,8 @@ a network, for example as a hosted service for clients, you must offer them
 the source code of your changes under the same license. Running it for your
 own business and team needs nothing extra.
 
-For a commercial license without these terms, contact Clair through
-[ownyouramz.com](https://ownyouramz.com).
+For a commercial license without these terms, email Clair at
+[dhiraj@tryclair.com](mailto:dhiraj@tryclair.com).
 
 Amazon, Amazon Ads, Seller Central and Vendor Central are trademarks of
 Amazon.com, Inc. Seller AI is not affiliated with or endorsed by Amazon.
