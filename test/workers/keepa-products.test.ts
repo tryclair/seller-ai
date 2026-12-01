@@ -1,10 +1,11 @@
 import { expect, it } from 'vitest';
 import { env as bindings } from 'cloudflare:test';
+import { withCloudflareDefaults } from '../../src/platform/cloudflare';
 import type { Env, Part } from '../../src/types';
 import { directMetadata } from '../../src/workflows/service';
 import { getJob } from '../../src/registry';
 import { get } from '../../src/registry/types';
-const env = bindings as unknown as Env;
+const env = withCloudflareDefaults(bindings);
 const job = getJob('ext_product_details');
 const part: Part = {
   id: 'asins_0',

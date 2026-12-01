@@ -80,11 +80,8 @@
       "RAW": {
         "description": "File storage for every raw report Amazon sends, kept unchanged."
       },
-      "TOKENS": {
-        "description": "A short-lived cache for Amazon access tokens."
-      },
       "OAUTH_KV": {
-        "description": "Sign-in state for AI apps that connect with OAuth."
+        "description": "A short-lived cache for Amazon access tokens and AI app sign-ins."
       },
       "OWNER_PASSWORD": {
         "description": "Pick a password. You use it to sign in to your setup page."

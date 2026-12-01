@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { env as bindings } from 'cloudflare:test';
+import { withCloudflareDefaults } from '../../src/platform/cloudflare';
 import type { Env } from '../../src/types';
 import { insertAccount, resetDB } from '../helpers';
 import { run } from '../../src/db/client';
 import { proposeChanges, applyChangeSet, proposeUndo, saveChangeSettings } from '../../src/changes';
 import { getCampaign, listCampaigns } from '../../src/changes/lookup';
-const env = bindings as unknown as Env;
+const env = withCloudflareDefaults(bindings);
 const ADS = 'https://advertising-api.amazon.com';
 type Call = { method: string; path: string; query: URLSearchParams; body: any; accept: string };
 let calls: Call[];

@@ -13,3 +13,15 @@ it('Cloudflare bindings fit the platform interfaces', () => {
   ] = [true, true, true, true, true];
   expect(checks.every(Boolean)).toBe(true);
 });
+it('shares the OAuth cache for tokens when no TOKENS namespace is bound', async () => {
+  const { withCloudflareDefaults } = await import('../../src/platform/cloudflare');
+  const oauth = { name: 'oauth' },
+    tokens = { name: 'tokens' };
+  const base = { OAUTH_KV: oauth } as unknown as Parameters<typeof withCloudflareDefaults>[0];
+  // A Deploy-button install: one namespace, shared.
+  expect(withCloudflareDefaults(base).TOKENS).toBe(oauth);
+  // A scripts/deploy.ts install: its own TOKENS namespace stays.
+  expect(withCloudflareDefaults({ ...base, TOKENS: tokens } as unknown as typeof base).TOKENS).toBe(
+    tokens,
+  );
+});

@@ -1,5 +1,6 @@
 import { it, expect, vi } from 'vitest';
 import { SELF, introspectWorkflowInstance, env as bindings } from 'cloudflare:test';
+import { withCloudflareDefaults } from '../../src/platform/cloudflare';
 import type { Env, RawManifest } from '../../src/types';
 import { archive, readManifest } from '../../src/load/archive';
 import { makeChunks } from '../../src/load/chunks';
@@ -32,7 +33,7 @@ const samplePlan: Plan = {
   target: '2026-10-02',
   partitionKind: 'day',
 };
-const env = bindings as Env;
+const env = withCloudflareDefaults(bindings);
 it('serves health and blocks unauthenticated reads in Workers', async () => {
   const health = await SELF.fetch('https://sellerinfra.test/health');
   expect(health.status).toBe(200);

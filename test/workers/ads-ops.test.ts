@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SELF, env as bindings } from 'cloudflare:test';
+import { withCloudflareDefaults } from '../../src/platform/cloudflare';
 import type { Env } from '../../src/types';
 import { insertAccount, resetDB } from '../helpers';
 import { run } from '../../src/db/client';
@@ -11,7 +12,7 @@ import {
   findCategories,
   categoryBrands,
 } from '../../src/changes/lookup';
-const env = bindings as unknown as Env;
+const env = withCloudflareDefaults(bindings);
 const ADS = 'https://advertising-api.amazon.com';
 type Call = { method: string; url: string; body: Record<string, unknown> | null };
 let calls: Call[];

@@ -31,6 +31,11 @@ server. Where the build differs from the plan below:
   imports `cloudflare:workers` from its own code.
 - `brokerAccessToken` reads saved settings itself, because report runs get
   the bare `Env`.
+- `wrangler.jsonc` declares one KV namespace, `OAUTH_KV`. The Deploy button
+  names every KV namespace after the project, so a second one clashed on the
+  first real test. Amazon access tokens share it (`access:` keys);
+  `src/platform/cloudflare.ts` points `TOKENS` at it when no `TOKENS`
+  namespace is bound. `scripts/deploy.ts` installs keep their own `TOKENS`.
 
 ## Purpose
 

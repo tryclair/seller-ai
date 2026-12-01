@@ -18,10 +18,9 @@
     { "binding": "REPORT_RUN", "name": "sellerinfra-report-run", "class_name": "ReportRun" },
   ],
   "r2_buckets": [{ "binding": "RAW", "bucket_name": "sellerinfra-raw" }],
-  "kv_namespaces": [
-    { "binding": "TOKENS", "id": "00000000000000000000000000000001" },
-    { "binding": "OAUTH_KV", "id": "00000000000000000000000000000002" },
-  ],
+  // One KV namespace: the Deploy button cannot name two differently. Amazon access tokens share
+  // it (src/platform/cloudflare.ts). scripts/deploy.ts adds a separate TOKENS namespace itself.
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "00000000000000000000000000000002" }],
   "d1_databases": [
     {
       "binding": "DB",

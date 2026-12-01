@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SELF, env as bindings } from 'cloudflare:test';
+import { withCloudflareDefaults } from '../../src/platform/cloudflare';
 import type { Env } from '../../src/types';
 import { insertAccount, resetDB, sampleAccount } from '../helpers';
 import { run } from '../../src/db/client';
 import { handleUI } from '../../src/ui/routes';
-const env = bindings as unknown as Env;
+const env = withCloudflareDefaults(bindings);
 const base = 'https://sellerinfra.test';
 beforeEach(async () => {
   await resetDB(env);
