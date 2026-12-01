@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { SetupError } from './deploy';
 
 // The deploy path inside Cloudflare Workers Builds (the "Deploy to Cloudflare" button and pushes
 // to a copied repo). wrangler is already signed in there. Steps: apply migrations, deploy, then set
@@ -29,14 +30,16 @@ export async function ciDeploy(
   try {
     wrangler(['d1', 'migrations', 'apply', 'DB', '--remote']);
   } catch {
-    throw new Error('Database migrations failed. Nothing was deployed. See the build log above.');
+    throw new SetupError(
+      'Database migrations failed. Nothing was deployed. See the build log above.',
+    );
   }
   log('Deploying the Worker.');
   try {
     wrangler(['deploy']);
   } catch {
-    throw new Error(
-      'Deploy failed. Check that Workers Paid and R2 are turned on for this account, then retry the build.',
+    throw new SetupError(
+      'Deploy failed. Seller AI needs the Workers Paid plan and R2 turned on for this account. Turn them on, then click Retry build.',
     );
   }
   const listed = JSON.parse(wrangler(['secret', 'list', '--format', 'json']) || '[]') as {

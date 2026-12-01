@@ -291,14 +291,15 @@ your install folder's `secrets.json`.
 **Run the same command again.** Setup keeps finished steps, reuses saved logins,
 and skips the deploy when nothing changed.
 
-| What you see                      | What to do                                                                                                           |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| Workers Paid or R2 is not enabled | Setup opens the page. Turn it on there, then let setup carry on.                                                     |
-| Several Cloudflare accounts       | Run again with `--account <account ID>`.                                                                             |
-| "The license key looks wrong"     | It starts with `si_` and has 46 characters. Paste it again.                                                          |
-| "License is not active"           | Contact whoever issued the key, then run setup again.                                                                |
-| The setup page link expired       | Links work once, for 15 minutes. Ask Claude for a new one (`setup_page_link`), or run setup again.                   |
-| "This Worker already exists"      | The install folder is missing. Restore `.sellerinfra/installations/<name>/` from your backup, or use a new `--name`. |
+| What you see                                                                    | What to do                                                                                                           |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Workers Paid or R2 is not enabled                                               | Setup opens the page. Turn it on there, then let setup carry on.                                                     |
+| Deploy button build fails with "CPU limits are not supported for the Free plan" | Turn on Workers Paid (and R2) for the account, then click **Retry build** on the failed build.                       |
+| Several Cloudflare accounts                                                     | Run again with `--account <account ID>`.                                                                             |
+| "The license key looks wrong"                                                   | It starts with `si_` and has 46 characters. Paste it again.                                                          |
+| "License is not active"                                                         | Contact whoever issued the key, then run setup again.                                                                |
+| The setup page link expired                                                     | Links work once, for 15 minutes. Ask Claude for a new one (`setup_page_link`), or run setup again.                   |
+| "This Worker already exists"                                                    | The install folder is missing. Restore `.sellerinfra/installations/<name>/` from your backup, or use a new `--name`. |
 
 ### Keep your install folder safe
 

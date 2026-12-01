@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { ciDeploy, inWorkersBuilds, type Wrangler } from '../../scripts/lib/ci-deploy';
+import { SetupError } from '../../scripts/lib/deploy';
 
 function fake(existing: string[], fail?: 'migrate' | 'deploy') {
   const calls: string[][] = [];
@@ -58,7 +59,10 @@ describe('Workers Builds deploy', () => {
   });
   it('explains a failed deploy and sets no keys', async () => {
     const f = fake([], 'deploy');
-    await expect(ciDeploy(f.wrangler, () => {})).rejects.toThrow(/Workers Paid and R2/);
+    const error = await ciDeploy(f.wrangler, () => {}).catch((e: unknown) => e);
+    // A SetupError, so the deploy script prints this message instead of a generic one.
+    expect(error).toBeInstanceOf(SetupError);
+    expect(String(error)).toMatch(/Workers Paid plan and R2/);
     expect(f.calls.some((c) => c[0] === 'secret')).toBe(false);
   });
 });
