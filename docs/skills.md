@@ -1,6 +1,6 @@
 # Seller skills
 
-39 playbooks for Amazon seller jobs: advertising and campaign building, listings, images, inventory, account health,
+40 playbooks for Amazon seller jobs: advertising and campaign building, listings, images, inventory, account health,
 research and launches. Each one is a folder with a `SKILL.md` under `sellerinfra-skills/skills/`.
 Each skill says when to use it, what it needs, the steps and rules, and what to hand back. Its
 "In Sellerinfra" section names the synced tables and tools to use and the memory steps.
@@ -32,11 +32,11 @@ Each skill's "In Sellerinfra" section starts with its status:
   orders, review text). The skill tells the user in one sentence and offers the closest thing it
   can do now.
 
-| Group         | Skills                                                                                                                                                                                                                                                                                                                                                            |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ready         | ads-ops, title-optimisation, title-compliance-refresh, search-term-harvesting, wasted-spend-hunt, bid-and-budget-review, campaign-structure-audit, tacos-ad-dependency, ads-performance-review, sponsored-brands-display-review, buy-box-investigation, support-case-writer, revenue-trend-analysis, brand-audit-scorecard, new-brand-deep-dive, launch-checklist |
-| Partly ready  | listing-copy-seo-audit, main-image-tactics, compliant-main-image, listing-image-set, a-plus-image-suite, suppressed-main-image-fix, fba-fee-audit, unauthorised-seller-check, asin-deep-research, market-research, category-price-map, competitor-keyword-gap, competitor-threat-scan, pre-launch-go-no-go, sale-event-readiness                                  |
-| Not ready yet | replenishment-plan, overstock-storage-decisions, reimbursement-claims-finder, stranded-inventory-fix, returns-diagnosis, account-health-diagnosis, b2b-sales-analysis, competitor-review-mining                                                                                                                                                                   |
+| Group         | Skills                                                                                                                                                                                                                                                                                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ready         | ads-ops, sc-ops, title-optimisation, title-compliance-refresh, search-term-harvesting, wasted-spend-hunt, bid-and-budget-review, campaign-structure-audit, tacos-ad-dependency, ads-performance-review, sponsored-brands-display-review, buy-box-investigation, support-case-writer, revenue-trend-analysis, brand-audit-scorecard, new-brand-deep-dive, launch-checklist |
+| Partly ready  | listing-copy-seo-audit, main-image-tactics, compliant-main-image, listing-image-set, a-plus-image-suite, suppressed-main-image-fix, fba-fee-audit, unauthorised-seller-check, asin-deep-research, market-research, category-price-map, competitor-keyword-gap, competitor-threat-scan, pre-launch-go-no-go, sale-event-readiness                                          |
+| Not ready yet | replenishment-plan, overstock-storage-decisions, reimbursement-claims-finder, stranded-inventory-fix, returns-diagnosis, account-health-diagnosis, b2b-sales-analysis, competitor-review-mining                                                                                                                                                                           |
 
 When new data starts syncing (FBA inventory reports, for example), update the status and the
 data list in those skills.
@@ -47,7 +47,7 @@ data list in those skills.
   `description` with "Use when"), and keep the "In Sellerinfra" section.
 - Change a rule or threshold that every skill shares: edit `sellerinfra-skills/shared-rules.md`,
   then run `npm run skills`, which copies it into every skill that has the shared block.
-  `ads-ops` has none: it only carries out changes, so the analysis thresholds do not apply.
+  `ads-ops` and `sc-ops` have none: they only carry out changes, so the analysis thresholds do not apply.
 - Add a skill: copy a folder, rename it (lower case, hyphens), and write it the same way.
 - `npm test` checks every skill: the header, the shared rules, and that every table and tool it
   names exists. A renamed table fails the test instead of misleading a buyer.

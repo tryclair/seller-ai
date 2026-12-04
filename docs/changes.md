@@ -45,6 +45,7 @@ approves it, and the engine applies it, records every item's result, and can und
 | `listing_price`            | `sku`, `price`                                                                                                                                                              | Seller      |
 | `listing_quantity`         | `sku`, `quantity` (merchant-fulfilled only)                                                                                                                                 | Seller      |
 | `listing_text`             | `sku`, `title`, `bullets`, `description`                                                                                                                                    | Seller      |
+| `listing_image`            | `sku`, `slot` (`main`, `1` to `8`, `swatch`), `url` (public https link)                                                                                                     | Seller      |
 
 `state` is `ENABLED` or `PAUSED`; archiving is not offered because it cannot be undone. Money is in
 the account currency. Ids are the Amazon ids from the report tables, as text.
@@ -117,6 +118,15 @@ copying ads, Claude reads the live account with these read-only tools:
 
 The `ads-ops` seller skill (`sellerinfra-skills/skills/ads-ops`) walks Claude through a build:
 read the brief, look at the live account, ask about money, propose one set, and check the result.
+The `sc-ops` skill (`sellerinfra-skills/skills/sc-ops`) does the same for listing prices, stock and
+text, and lists the Seller Central changes that are not available yet.
+
+Listing images: Amazon downloads the image from a public link; it does not take a file. The
+seller uploads to Imgur or Dropbox and pastes the link. Before proposing, the engine turns share
+links into direct image links (`src/changes/images.ts`), downloads the image once, and refuses
+web pages, Google Drive links, private or local addresses, files over 10 MB, and images under
+500 px. Undo puts back the image link Amazon had in that slot; a slot that was empty keeps the
+new image.
 
 ## Permissions
 

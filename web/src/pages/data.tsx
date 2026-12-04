@@ -1,5 +1,6 @@
-import { useQuery } from '@tanstack/react-query';
-import { DatabaseIcon } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { DatabaseIcon, PauseIcon, PlayIcon, RefreshCwIcon } from 'lucide-react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import {
@@ -13,7 +14,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AccountPicker, EmptyState, ErrorState, PageHeader, PageSkeleton } from '@/components/page';
 import { StatusBadge } from '@/components/status';
-import { api, type Account, type Report } from '@/lib/api';
+import { api, post, type Account, type Report } from '@/lib/api';
 import { fmtDay, fmtWhen } from '@/lib/format';
 import { go, href } from '@/lib/router';
 
@@ -25,9 +26,32 @@ export function DataPage({ params }: { params: URLSearchParams }) {
   const source = params.get('source') || 'All';
   const data = useQuery({
     queryKey: ['data', accountId],
-    queryFn: () => api<{ reports: Report[] }>('/data?accountId=' + encodeURIComponent(accountId)),
+    queryFn: () =>
+      api<{ reports: Report[]; pausedSince: string | null }>(
+        '/data?accountId=' + encodeURIComponent(accountId),
+      ),
     enabled: !!accountId,
     refetchInterval: 30_000,
+  });
+  const queryClient = useQueryClient();
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: ['data'] });
+  // job undefined = every report of the account.
+  const sync = useMutation({
+    mutationFn: (job?: string) => post('/sync', { accountId, ...(job ? { job } : {}) }),
+    onSuccess: (_, job) => {
+      const r = data.data?.reports.find((x) => x.job === job);
+      toast(r ? `${r.name} is syncing` : 'Syncing every report for this account');
+      refresh();
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  const pause = useMutation({
+    mutationFn: (paused: boolean) => post('/pause', { paused }),
+    onSuccess: (_, paused) => {
+      toast(paused ? 'Automatic syncing is paused' : 'Automatic syncing is back on');
+      refresh();
+    },
+    onError: (e) => toast.error(e.message),
   });
   const error = accounts.error || data.error;
   if (error) return <ErrorState error={error} retry={() => (accounts.refetch(), data.refetch())} />;
@@ -50,6 +74,8 @@ export function DataPage({ params }: { params: URLSearchParams }) {
     );
   if (!accounts.data || !data.data) return <PageSkeleton />;
   const reports = data.data.reports;
+  const { pausedSince } = data.data;
+  const syncing = (job?: string) => sync.isPending && sync.variables === job;
   const groups = SOURCES.filter((g) => reports.some((r) => r.source === g));
   const shown = reports.filter((r) => source === 'All' || r.source === source);
   const live = reports.filter((r) => r.state !== 'off');
@@ -63,13 +89,37 @@ export function DataPage({ params }: { params: URLSearchParams }) {
         title="Data"
         description="Every report we sync and when it updates next."
         actions={
-          <AccountPicker
-            accounts={accounts.data}
-            value={accountId}
-            onChange={(id) => go(link(id, 'All'))}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <AccountPicker
+              accounts={accounts.data}
+              value={accountId}
+              onChange={(id) => go(link(id, 'All'))}
+            />
+            <Button variant="outline" disabled={syncing()} onClick={() => sync.mutate(undefined)}>
+              <RefreshCwIcon className={syncing() ? 'animate-spin' : undefined} />
+              Sync all now
+            </Button>
+            <Button
+              variant="outline"
+              disabled={pause.isPending}
+              onClick={() => pause.mutate(!pausedSince)}
+            >
+              {pausedSince ? <PlayIcon /> : <PauseIcon />}
+              {pausedSince ? 'Resume syncing' : 'Pause all syncing'}
+            </Button>
+          </div>
         }
       />
+      {pausedSince && (
+        <Card className="flex-row items-center gap-3 p-3.5 sm:p-4">
+          <PauseIcon className="text-muted-foreground size-5 shrink-0" />
+          <div className="text-sm">
+            Automatic syncing is paused for every account since {fmtWhen(pausedSince)}. Use{' '}
+            <span className="font-medium">Sync now</span> to update a report yourself, or{' '}
+            <span className="font-medium">Resume syncing</span> to let overdue reports catch up.
+          </div>
+        </Card>
+      )}
       <div className="grid grid-cols-3 gap-2 sm:gap-4">
         <Card className="p-3.5 sm:p-5">
           <div className="text-muted-foreground text-xs sm:text-sm">Reports up to date</div>
@@ -121,6 +171,7 @@ export function DataPage({ params }: { params: URLSearchParams }) {
               <TableHead className="hidden md:table-cell">History</TableHead>
               <TableHead className="hidden sm:table-cell">Up to</TableHead>
               <TableHead>Next update</TableHead>
+              <TableHead className="w-0" />
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -144,9 +195,26 @@ export function DataPage({ params }: { params: URLSearchParams }) {
                 <TableCell className="text-muted-foreground whitespace-nowrap">
                   {r.state === 'off'
                     ? '–'
-                    : r.state === 'running' || r.state === 'queued'
+                    : r.state === 'running'
                       ? 'Continuing'
-                      : fmtWhen(r.nextRun)}
+                      : pausedSince
+                        ? 'Paused'
+                        : r.state === 'queued'
+                          ? 'Continuing'
+                          : fmtWhen(r.nextRun)}
+                </TableCell>
+                <TableCell className="text-right">
+                  {r.state !== 'off' && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={r.state === 'running' || syncing(r.job)}
+                      onClick={() => sync.mutate(r.job)}
+                    >
+                      <RefreshCwIcon className={syncing(r.job) ? 'animate-spin' : undefined} />
+                      <span className="hidden sm:inline">Sync now</span>
+                    </Button>
+                  )}
                 </TableCell>
               </TableRow>
             ))}

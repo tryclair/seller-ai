@@ -22,13 +22,29 @@ let keywords: Record<
   { keywordId: string; state: string; bid: number; keywordText: string; matchType: string }
 >;
 let failNextKeywordIndex: number | null;
-let listing: { price: number; title: string };
+let listing: { price: number; title: string; main?: string };
+// A PNG header with a size, as an image host would send it.
+const pngOf = (w: number, h: number) => {
+  const b = new Uint8Array(24);
+  b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  new DataView(b.buffer).setUint32(16, w);
+  new DataView(b.buffer).setUint32(20, h);
+  return b;
+};
 function fakeAmazon() {
   vi.stubGlobal('fetch', async (target: RequestInfo | URL, init?: RequestInit) => {
     const url = String(target),
       method = init?.method ?? 'GET',
       body = init?.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : null;
     calls.push({ method, url, body });
+    if (url === 'https://i.imgur.com/Big1234.jpg')
+      return new Response(pngOf(2000, 2000), { headers: { 'content-type': 'image/png' } });
+    if (url === 'https://m.media-amazon.com/images/I/old.jpg')
+      return new Response(pngOf(1500, 1500), { headers: { 'content-type': 'image/jpeg' } });
+    if (url === 'https://i.imgur.com/Tiny123.jpg')
+      return new Response(pngOf(300, 300), { headers: { 'content-type': 'image/png' } });
+    if (url === 'https://i.imgur.com/Page123.jpg')
+      return new Response('<html></html>', { headers: { 'content-type': 'text/html' } });
     if (url === ADS + '/sp/keywords/list') {
       const ids = (body!.keywordIdFilter as { include: string[] }).include;
       return Response.json({
@@ -101,7 +117,12 @@ function fakeAmazon() {
       return Response.json({
         sku: 'SKU-1',
         summaries: [{ productType: 'HEADPHONES', itemName: listing.title }],
-        attributes: { item_name: [{ value: listing.title, language_tag: 'en_US' }] },
+        attributes: {
+          item_name: [{ value: listing.title, language_tag: 'en_US' }],
+          ...(listing.main
+            ? { main_product_image_locator: [{ media_location: listing.main }] }
+            : {}),
+        },
         offers: [
           { offerType: 'B2C', price: { amount: String(listing.price), currencyCode: 'USD' } },
         ],
@@ -109,7 +130,11 @@ function fakeAmazon() {
       });
     if (url.startsWith(SPAPI + '/listings/2021-08-01/items/seller_1/SKU-1') && method === 'PATCH') {
       const preview = url.includes('mode=VALIDATION_PREVIEW');
-      if (!preview)
+      const image = (
+        body!.patches as { path: string; value: { media_location?: string }[] }[]
+      ).find((x) => x.path === '/attributes/main_product_image_locator');
+      if (!preview && image) listing.main = image.value[0]!.media_location;
+      else if (!preview)
         listing.price = (
           body!.patches as {
             value: { our_price: { schedule: { value_with_tax: number }[] }[] }[];
@@ -347,6 +372,51 @@ it('validates listing changes with Amazon before proposing, then applies them', 
       items: [{ type: 'listing_price', sku: 'SKU-1', price: 10 }],
     }),
   ).rejects.toMatchObject({ code: 'over_limit' });
+});
+it('checks image links, sends the direct link to Amazon, and undoes to the old image', async () => {
+  listing.main = 'https://m.media-amazon.com/images/I/old.jpg';
+  const set = await proposeChanges(env, {
+    accountId: 'seller_1',
+    title: 'New main image',
+    reason: 'White background',
+    items: [
+      { type: 'listing_image', sku: 'SKU-1', slot: 'main', url: 'https://imgur.com/Big1234' },
+    ],
+  });
+  expect(set.items[0]!.label).toBe(
+    'Listing SKU-1: replace main image → https://i.imgur.com/Big1234.jpg (2000×2000 px)',
+  );
+  expect(listing.main).toBe('https://m.media-amazon.com/images/I/old.jpg');
+  const done = await applyChangeSet(env, set.id);
+  expect(done.status).toBe('applied');
+  expect(listing.main).toBe('https://i.imgur.com/Big1234.jpg');
+  const patch = calls.filter((c) => c.method === 'PATCH').at(-1)!;
+  expect(patch.body).toMatchObject({
+    patches: [
+      {
+        op: 'replace',
+        path: '/attributes/main_product_image_locator',
+        value: [{ media_location: 'https://i.imgur.com/Big1234.jpg' }],
+      },
+    ],
+  });
+  const undo = await proposeUndo(env, set.id);
+  expect(undo.items[0]!.label).toBe(
+    'Listing SKU-1: replace main image → https://m.media-amazon.com/images/I/old.jpg (1500×1500 px)',
+  );
+  for (const [url, why] of [
+    ['https://imgur.com/Tiny123', 'at least 500 px'],
+    ['https://imgur.com/Page123', 'web page'],
+    ['https://drive.google.com/file/d/abc/view', 'Imgur or Dropbox'],
+  ])
+    await expect(
+      proposeChanges(env, {
+        accountId: 'seller_1',
+        title: 'Bad image',
+        reason: 'why',
+        items: [{ type: 'listing_image', sku: 'SKU-1', slot: 'main', url }],
+      }),
+    ).rejects.toThrow(why);
 });
 it('lets the setup page approve, but Claude only with chat approval switched on', async () => {
   const set = await proposeChanges(env, bids([{ keywordId: '11', bid: 1.1 }]));

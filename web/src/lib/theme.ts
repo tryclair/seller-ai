@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 export type Theme = 'light' | 'dark' | 'system';
-const KEY = 'sellerinfra-theme';
+// Light unless the owner picks Dark or System. The key changed when light became the default, so
+// a 'system' saved by the old page (which saved it without anyone choosing) no longer applies.
+const KEY = 'sellerinfra-theme-choice';
 const read = (): Theme => {
   try {
-    return (localStorage.getItem(KEY) as Theme) || 'system';
+    return (localStorage.getItem(KEY) as Theme) || 'light';
   } catch {
-    return 'system';
+    return 'light';
   }
 };
 const apply = (theme: Theme) => {
