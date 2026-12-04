@@ -172,8 +172,13 @@ export async function handleUI(request: Request, env: Env): Promise<Response> {
       return json(await saveChangeSettings(env, await jsonBody(request)));
     const change = /^\/changes\/(chg_[a-z0-9]{1,40})(\/(approve|discard|undo))?$/.exec(api);
     if (change && method === 'GET' && !change[2]) return json(await getChangeSet(env, change[1]!));
-    if (change && method === 'POST' && change[3] === 'approve')
-      return json(await applyChangeSet(env, change[1]!, 'setup page'));
+    if (change && method === 'POST' && change[3] === 'approve') {
+      // An empty body approves the whole set; { items: [0, 2] } approves only those changes.
+      const only = (await request.clone().text()).trim()
+        ? (await jsonBody(request)).items
+        : undefined;
+      return json(await applyChangeSet(env, change[1]!, 'setup page', only));
+    }
     if (change && method === 'POST' && change[3] === 'discard')
       return json(await discardChangeSet(env, change[1]!, 'setup page'));
     if (change && method === 'POST' && change[3] === 'undo')

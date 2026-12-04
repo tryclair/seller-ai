@@ -281,7 +281,14 @@ export type Proposal = z.infer<typeof Proposal>;
 // What the engine stores per item: the change, the value before it, and a line a person can read.
 export type Before = Record<string, unknown> | null;
 export type StoredItem = { change: ChangeItem; before: Before; label: string; undoable: boolean };
-export type ItemResult = { ok: boolean; id?: string; skipped?: boolean; message?: string };
+export type ItemResult = {
+  ok: boolean;
+  id?: string;
+  skipped?: boolean;
+  // Left out by the user when approving the rest of the set. Never sent to Amazon.
+  discarded?: boolean;
+  message?: string;
+};
 export const ADS_TYPES = new Set(
   ChangeItem.options.map((o) => o.shape.type.value).filter((t) => /^(ads|sb|sd)_/.test(t)),
 );

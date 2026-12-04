@@ -100,7 +100,7 @@ export interface ChangeSet {
   title: string;
   status: ChangeStatus;
   accountName?: string;
-  counts: { total: number; done: number; failed: number; skipped: number };
+  counts: { total: number; done: number; failed: number; skipped: number; discarded?: number };
   preview: string[];
   createdAt: string;
   appliedAt?: string | null;
@@ -112,7 +112,7 @@ export interface ChangeDetail extends ChangeSet {
   items: {
     label: string;
     undoable: boolean;
-    result?: { ok: boolean; skipped?: boolean; message?: string } | null;
+    result?: { ok: boolean; skipped?: boolean; discarded?: boolean; message?: string } | null;
   }[];
 }
 export interface ChangeSettings {

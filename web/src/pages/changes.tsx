@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import {
   Dialog,
@@ -263,7 +264,9 @@ function ChangeList() {
                       {when(s.appliedAt || s.decidedAt || s.createdAt)}
                     </TableCell>
                     <TableCell className="text-muted-foreground text-right whitespace-nowrap tabular-nums">
-                      {s.status === 'discarded' ? '–' : `${s.counts.done} of ${s.counts.total}`}
+                      {s.status === 'discarded'
+                        ? '–'
+                        : `${s.counts.done} of ${s.counts.total - (s.counts.discarded ?? 0)}`}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -284,9 +287,16 @@ function ChangeView({ id }: { id: string }) {
     queryFn: () => api<ChangeDetail>('/changes/' + encodeURIComponent(id)),
     refetchInterval: (q) => (q.state.data?.status === 'applying' ? 2000 : false),
   });
+  // Positions of the changes to apply. Unticked ones are discarded when the rest are approved.
+  const [kept, setKept] = React.useState<Set<number> | null>(null);
   const act = useMutation({
     mutationFn: (path: string) =>
-      post<{ id?: string }>('/changes/' + encodeURIComponent(id) + path),
+      post<{ id?: string }>(
+        '/changes/' + encodeURIComponent(id) + path,
+        path === '/approve' && kept && kept.size < (s.data?.items.length ?? 0)
+          ? { items: [...kept].sort((x, y) => x - y) }
+          : undefined,
+      ),
     onSuccess: (out, path) => {
       qc.invalidateQueries({ queryKey: ['changes'] });
       qc.invalidateQueries({ queryKey: ['change', id] });
@@ -301,6 +311,15 @@ function ChangeView({ id }: { id: string }) {
   if (!s.data) return <PageSkeleton />;
   const c = s.data;
   const results = c.items.some((i) => i.result);
+  const proposed = c.status === 'proposed';
+  const chosen = kept ?? new Set(c.items.map((_, n) => n));
+  const toggle = (n: number, on: boolean) => {
+    const next = new Set(chosen);
+    if (on) next.add(n);
+    else next.delete(n);
+    setKept(next);
+  };
+  const allOn = chosen.size === c.items.length;
   const canUndo =
     (c.status === 'applied' || c.status === 'partly_applied') &&
     c.items.some((i) => i.undoable && i.result?.ok);
@@ -343,7 +362,8 @@ function ChangeView({ id }: { id: string }) {
           <AlertDescription>
             {c.counts.done} of {c.counts.total} changes done
             {c.counts.failed ? `, ${c.counts.failed} failed` : ''}
-            {c.counts.skipped ? `, ${c.counts.skipped} skipped` : ''}.
+            {c.counts.skipped ? `, ${c.counts.skipped} skipped` : ''}
+            {c.counts.discarded ? `, ${c.counts.discarded} discarded by you` : ''}.
           </AlertDescription>
         </Alert>
       )}
@@ -351,6 +371,15 @@ function ChangeView({ id }: { id: string }) {
         <Table>
           <TableHeader>
             <TableRow>
+              {proposed && (
+                <TableHead className="w-10">
+                  <Checkbox
+                    aria-label="Select all changes"
+                    checked={allOn ? true : chosen.size ? 'indeterminate' : false}
+                    onCheckedChange={(v) => setKept(v === true ? null : new Set())}
+                  />
+                </TableHead>
+              )}
               <TableHead className="w-12">#</TableHead>
               <TableHead>Change</TableHead>
               {results && <TableHead>Result</TableHead>}
@@ -358,9 +387,18 @@ function ChangeView({ id }: { id: string }) {
           </TableHeader>
           <TableBody>
             {c.items.map((it, n) => (
-              <TableRow key={n}>
+              <TableRow key={n} className={proposed && !chosen.has(n) ? 'opacity-50' : undefined}>
+                {proposed && (
+                  <TableCell>
+                    <Checkbox
+                      aria-label={`Keep change ${n + 1}`}
+                      checked={chosen.has(n)}
+                      onCheckedChange={(v) => toggle(n, v === true)}
+                    />
+                  </TableCell>
+                )}
                 <TableCell className="text-muted-foreground tabular-nums">{n + 1}</TableCell>
-                <TableCell>
+                <TableCell className={proposed && !chosen.has(n) ? 'line-through' : undefined}>
                   {it.label}
                   {!it.undoable && (
                     <span className="text-muted-foreground ml-2 text-xs">
@@ -373,6 +411,8 @@ function ChangeView({ id }: { id: string }) {
                     {it.result &&
                       (it.result.ok ? (
                         <StatusBadge state="ok" label="Done" />
+                      ) : it.result.discarded ? (
+                        <StatusBadge state="off" label="Discarded" />
                       ) : (
                         <div className="flex flex-col items-start gap-1">
                           <StatusBadge
@@ -401,20 +441,22 @@ function ChangeView({ id }: { id: string }) {
       {c.status === 'proposed' && (
         <Card className="bg-accent/50 flex-col gap-3 p-4 sm:flex-row sm:items-center">
           <p className="text-muted-foreground flex-1 text-sm">
-            Approved changes go to Amazon right away.
+            {allOn
+              ? 'Approved changes go to Amazon right away. Untick any you don’t want.'
+              : `${count(c.items.length - chosen.size, 'unticked change')} will be discarded. The rest go to Amazon right away.`}
           </p>
           <div className="flex gap-2">
             <Button variant="outline" disabled={!!busy} onClick={() => act.mutate('/discard')}>
               {busy === '/discard' && <Loader2Icon className="animate-spin" />}
-              Discard
+              Discard all
             </Button>
-            <Button disabled={!!busy} onClick={() => act.mutate('/approve')}>
+            <Button disabled={!!busy || !chosen.size} onClick={() => act.mutate('/approve')}>
               {busy === '/approve' ? (
                 <Loader2Icon className="animate-spin" />
               ) : (
                 <GitPullRequestArrowIcon />
               )}
-              Approve {count(c.counts.total, 'change')}
+              Approve {count(chosen.size, 'change')}
             </Button>
           </div>
         </Card>
