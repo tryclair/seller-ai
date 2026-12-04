@@ -524,8 +524,9 @@ function view(r: Row) {
     counts: {
       total: items.length,
       done: results?.filter((x) => x.ok).length ?? 0,
-      failed: results?.filter((x) => !x.ok && !x.skipped).length ?? 0,
+      failed: results?.filter((x) => !x.ok && !x.skipped && !x.discarded).length ?? 0,
       skipped: results?.filter((x) => x.skipped).length ?? 0,
+      discarded: results?.filter((x) => x.discarded).length ?? 0,
     },
     items: items.map((it, i) => ({
       label: it.label,
@@ -597,11 +598,22 @@ export function categoryExpression(
   range('REVIEW_RATING', x.ratingMin, x.ratingMax);
   return out;
 }
-async function execute(env: Env, a: Account, stored: StoredItem[]): Promise<ItemResult[]> {
+async function execute(
+  env: Env,
+  a: Account,
+  stored: StoredItem[],
+  leftOut: ReadonlySet<number> = new Set(),
+): Promise<ItemResult[]> {
   const items = stored.map((s) => s.change);
-  const results: (ItemResult | null)[] = items.map(() => null);
+  const results: (ItemResult | null)[] = items.map((_, i) =>
+    leftOut.has(i)
+      ? { ok: false, discarded: true, message: 'Discarded when the rest was approved.' }
+      : null,
+  );
   // Anything changed on Amazon since the proposal is skipped, so an old plan never overwrites new work.
-  const editIdx = items.map((c, i) => (isUpdate(c) || isListing(c) ? i : -1)).filter((i) => i >= 0);
+  const editIdx = items
+    .map((c, i) => ((isUpdate(c) || isListing(c)) && !results[i] ? i : -1))
+    .filter((i) => i >= 0);
   if (editIdx.length) {
     let fresh: Before[] = [];
     try {
@@ -906,7 +918,33 @@ async function execute(env: Env, a: Account, stored: StoredItem[]): Promise<Item
   }
   return results.map((r) => r ?? { ok: false, message: 'Not sent.' });
 }
-export async function applyChangeSet(env: Env, id: string, via: Via = 'claude') {
+// Which items to send: all of them, or only the 0-based positions the user kept.
+async function keptItems(env: Env, id: string, only?: unknown) {
+  if (only === undefined) return undefined;
+  const r = await one<Row>(env.DB, 'SELECT items FROM control_change_sets WHERE id=?', [id]);
+  if (!r) throw new AppError('not_found', 'That change set does not exist.', 404);
+  const total = (JSON.parse(r.items) as StoredItem[]).length;
+  const kept = z
+    .array(
+      z
+        .number()
+        .int()
+        .min(0)
+        .max(total - 1),
+    )
+    .min(1)
+    .max(total)
+    .safeParse(only);
+  if (!kept.success || new Set(kept.data).size !== kept.data.length)
+    throw new AppError(
+      'invalid_input',
+      'Pick at least one change from this set, each once. To drop them all, discard the set.',
+      400,
+    );
+  return new Set(kept.data);
+}
+export async function applyChangeSet(env: Env, id: string, via: Via = 'claude', only?: unknown) {
+  const kept = await keptItems(env, id, only);
   const claimed = await run(
     env.DB,
     "UPDATE control_change_sets SET status='applying',decided_at=? WHERE id=? AND status='proposed'",
@@ -924,15 +962,20 @@ export async function applyChangeSet(env: Env, id: string, via: Via = 'claude') 
   let results: ItemResult[];
   const a = await account(env.DB, r.account_id);
   try {
-    results = await execute(env, a, JSON.parse(r.items) as StoredItem[]);
+    const stored = JSON.parse(r.items) as StoredItem[];
+    const leftOut = new Set(kept ? stored.map((_, i) => i).filter((i) => !kept.has(i)) : []);
+    results = await execute(env, a, stored, leftOut);
   } catch (error) {
-    results = (JSON.parse(r.items) as StoredItem[]).map(() => ({
-      ok: false,
-      message: safeError(error).message,
-    }));
+    results = (JSON.parse(r.items) as StoredItem[]).map((_, i) =>
+      kept && !kept.has(i)
+        ? { ok: false, discarded: true, message: 'Discarded when the rest was approved.' }
+        : { ok: false, message: safeError(error).message },
+    );
   }
-  const done = results.filter((x) => x.ok).length;
-  const status = done === results.length ? 'applied' : done === 0 ? 'failed' : 'partly_applied';
+  // Items the user discarded do not count against the set: the rest decide its status.
+  const sent = results.filter((x) => !x.discarded);
+  const done = sent.filter((x) => x.ok).length;
+  const status = done === sent.length ? 'applied' : done === 0 ? 'failed' : 'partly_applied';
   await run(env.DB, 'UPDATE control_change_sets SET status=?,results=?,applied_at=? WHERE id=?', [
     status,
     JSON.stringify(results),

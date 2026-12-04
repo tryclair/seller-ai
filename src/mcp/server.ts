@@ -304,8 +304,11 @@ export async function mcpFetch(
   );
   tool(
     'apply_changes',
-    'Apply a proposed change set on Amazon. Works only when the user has switched on chat approval on their setup page, and only after the user said yes to this exact set in this conversation. Otherwise send them the approve link.',
-    { id: z.string() },
+    'Apply a proposed change set on Amazon. Works only when the user has switched on chat approval on their setup page, and only after the user said yes to this exact set in this conversation. Otherwise send them the approve link. If the user wants only some of the changes, pass items: their positions in get_changes, counting from 1. The rest are discarded and never sent.',
+    {
+      id: z.string(),
+      items: z.array(z.number().int().min(1)).min(1).optional(),
+    },
     async (v) => {
       if (!(await changeSettings(env)).chatApproval)
         throw new AppError(
@@ -313,7 +316,13 @@ export async function mcpFetch(
           'Approval happens on the setup page. Send the user the approve link from propose_changes.',
           403,
         );
-      return applyChangeSet(env, String(v.id));
+      const items = v.items as number[] | undefined;
+      return applyChangeSet(
+        env,
+        String(v.id),
+        'claude',
+        items?.map((n) => n - 1),
+      );
     },
     false,
     true,

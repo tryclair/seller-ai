@@ -208,6 +208,60 @@ it('records each result, so a partial failure is never reported as done', async 
   expect(keywords['11']!.bid).toBe(1.2);
   await expect(applyChangeSet(env, set.id)).rejects.toMatchObject({ code: 'not_proposed' });
 });
+it('applies only the changes the user kept, and records the rest as discarded', async () => {
+  const set = await proposeChanges(
+    env,
+    bids([
+      { keywordId: '11', bid: 1.2 },
+      { keywordId: '12', bid: 2.4 },
+    ]),
+  );
+  for (const bad of [[], [2], [0, 0], [-1], ['0']])
+    await expect(applyChangeSet(env, set.id, 'setup page', bad)).rejects.toMatchObject({
+      code: 'invalid_input',
+    });
+  const done = await applyChangeSet(env, set.id, 'setup page', [1]);
+  expect(done.status).toBe('applied');
+  expect(done.counts).toMatchObject({ total: 2, done: 1, failed: 0, skipped: 0, discarded: 1 });
+  expect(done.items[0]!.result).toMatchObject({ ok: false, discarded: true });
+  expect(keywords['11']!.bid).toBe(1);
+  expect(keywords['12']!.bid).toBe(2.4);
+  // A discarded edit is never read again or sent.
+  const sent = calls.filter((c) => c.method === 'PUT');
+  expect(sent).toHaveLength(1);
+  expect((sent[0]!.body!.keywords as { keywordId: string }[]).map((k) => k.keywordId)).toEqual([
+    '12',
+  ]);
+  // Undo only puts back what was applied.
+  const undo = await proposeUndo(env, set.id);
+  expect(undo.items.map((i) => i.label)).toEqual([expect.stringContaining('iphone cover')]);
+});
+it('skips what depends on a new campaign the user discarded', async () => {
+  const set = await proposeChanges(env, {
+    accountId: 'acct_ads',
+    title: 'Launch',
+    reason: 'Harvested terms',
+    items: [
+      {
+        type: 'ads_new_campaign',
+        key: 'c',
+        name: 'Launch',
+        targetingType: 'MANUAL',
+        dailyBudget: 50,
+      },
+      { type: 'ads_new_ad_group', key: 'g', campaignId: '$c', name: 'Exact', defaultBid: 1 },
+      { type: 'ads_keyword', keywordId: '12', state: 'PAUSED' },
+    ],
+  });
+  const done = await applyChangeSet(env, set.id, 'setup page', [1, 2]);
+  expect(done.status).toBe('partly_applied');
+  expect(done.items.map((i) => i.result)).toMatchObject([
+    { discarded: true },
+    { ok: false, skipped: true },
+    { ok: true },
+  ]);
+  expect(calls.some((c) => c.method === 'POST' && !c.url.endsWith('/list'))).toBe(false);
+});
 it('skips anything changed on Amazon since the proposal', async () => {
   const set = await proposeChanges(env, bids([{ keywordId: '11', bid: 1.2 }]));
   keywords['11']!.bid = 1.4;
@@ -314,6 +368,24 @@ it('lets the setup page approve, but Claude only with chat approval switched on'
   const approved = await page(`/changes/${set.id}/approve`, 'POST');
   expect(await approved.json()).toMatchObject({ status: 'applied' });
   expect(keywords['11']!.bid).toBe(1.1);
+  const pair = await proposeChanges(
+    env,
+    bids([
+      { keywordId: '11', bid: 1.3 },
+      { keywordId: '12', bid: 2.2 },
+    ]),
+  );
+  const picked = await SELF.fetch(`https://sellerinfra.test/ui/api/changes/${pair.id}/approve`, {
+    method: 'POST',
+    headers: { cookie, 'x-sellerinfra': '1', 'content-type': 'application/json' },
+    body: JSON.stringify({ items: [0] }),
+  });
+  expect(await picked.json()).toMatchObject({
+    status: 'applied',
+    counts: { done: 1, discarded: 1 },
+  });
+  expect(keywords['11']!.bid).toBe(1.3);
+  expect(keywords['12']!.bid).toBe(2);
   const second = await proposeChanges(env, bids([{ keywordId: '12', bid: 2.2 }]));
   const claudeApplies = async () => {
     const response = await SELF.fetch('https://sellerinfra.test/mcp', {
