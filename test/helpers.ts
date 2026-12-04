@@ -220,6 +220,7 @@ export async function resetDB(env: Env) {
     'control_mart_queue',
     'control_api_budgets',
     'control_alerts',
+    'control_studio_images',
   ];
   const last = ['control_runs', 'control_pipeline_state', 'control_requests', 'control_accounts'];
   const data = tables.filter((t) => !first.includes(t) && !last.includes(t));

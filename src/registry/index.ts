@@ -15,6 +15,7 @@ import ads_sd_targeting from './ads/ads_sd_targeting';
 import sp_orders from './sp/sp_orders';
 import sp_returns from './sp/sp_returns';
 import sp_listings from './sp/sp_listings';
+import sp_catalog_items from './sp/sp_catalog_items';
 import sp_settlements from './sp/sp_settlements';
 import sp_sales_traffic from './sp/sp_sales_traffic';
 import sp_ba_search_terms from './sp/sp_ba_search_terms';
@@ -43,6 +44,7 @@ export const REPORT_JOBS = [
   sp_orders,
   sp_returns,
   sp_listings,
+  sp_catalog_items,
   sp_settlements,
   sp_sales_traffic,
   sp_ba_search_terms,

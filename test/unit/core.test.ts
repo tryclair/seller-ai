@@ -15,9 +15,9 @@ async function collect<T>(items: AsyncIterable<T>) {
   return rows;
 }
 describe('report contracts', () => {
-  it('has 26 unique jobs with typed keys', () => {
-    expect(REPORT_JOBS).toHaveLength(26);
-    expect(new Set(REPORT_JOBS.map((j) => j.name)).size).toBe(26);
+  it('has 27 unique jobs with typed keys', () => {
+    expect(REPORT_JOBS).toHaveLength(27);
+    expect(new Set(REPORT_JOBS.map((j) => j.name)).size).toBe(27);
     for (const j of REPORT_JOBS)
       for (const key of j.key) expect(j.columns[key]?.required).toBe(true);
   });

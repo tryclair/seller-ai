@@ -152,3 +152,66 @@ export interface ProductRow extends AdTotals {
 export interface ProductList extends Paged<ProductRow> {
   window: { from: string; to: string; currency: string } | null;
 }
+
+// Studio: products from the Seller Central catalog and generated image options.
+export interface StudioType {
+  id: string;
+  group: string;
+  name: string;
+  why: string;
+  wide?: boolean;
+  rules?: string[];
+  callouts?: boolean;
+}
+export interface StudioSetup {
+  accounts: { id: string; name: string; country: string }[];
+  providers: { id: string; name: string }[];
+  types: StudioType[];
+}
+export interface StudioProducts {
+  page: number;
+  pageSize: number;
+  total: number;
+  catalogSynced: boolean;
+  products: {
+    parent: string;
+    asin: string;
+    title: string | null;
+    brand: string | null;
+    mainImage: string | null;
+    imageCount: number;
+    variations: number;
+    units30: number;
+  }[];
+}
+export interface StudioOption {
+  n: number;
+  status: 'pending' | 'running' | 'done' | 'failed';
+  message: string | null;
+  saved: boolean;
+  url: string | null;
+}
+export interface StudioRun {
+  id: string;
+  asin: string;
+  type: string;
+  typeName: string;
+  provider: string;
+  notes: string | null;
+  sourceImage: string;
+  createdAt: string;
+  options: StudioOption[];
+}
+export interface StudioProduct {
+  parent: string;
+  variations: {
+    asin: string;
+    title: string | null;
+    brand: string | null;
+    label: string;
+    images: { variant: string; link: string; width?: number; height?: number }[];
+    units30: number;
+    callouts: string[];
+  }[];
+  runs: StudioRun[];
+}

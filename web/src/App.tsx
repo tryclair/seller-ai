@@ -11,12 +11,14 @@ import { IntegrationsPage } from '@/pages/integrations';
 import { MemoryPage } from '@/pages/memory';
 import { ProductsPage } from '@/pages/products';
 import { SignedOutPage } from '@/pages/signed-out';
+import { StudioPage } from '@/pages/studio';
 import { TeamPage } from '@/pages/team';
 import { SettingsPage } from '@/pages/settings';
 
 const PAGES = {
   accounts: AccountsPage,
   products: ProductsPage,
+  studio: StudioPage,
   connect: ConnectPage,
   data: DataPage,
   memory: MemoryPage,
