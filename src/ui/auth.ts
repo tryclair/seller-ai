@@ -5,11 +5,11 @@ import { AppError } from '../errors';
 import { equalSecret } from '../auth/crypto';
 import { apiPermit } from '../control/limits';
 import { accessUser } from './access';
-// The setup page signs in with one-time links. A link becomes a 30-day browser session.
+// The setup page signs in with one-time links. A link becomes a 90-day browser session.
 // When Cloudflare Access guards the page, its email login counts as a session too.
 export const COOKIE = '__Host-si_session';
 const LINK_MS = 15 * 60 * 1000,
-  SESSION_MS = 30 * 24 * 3600 * 1000;
+  SESSION_MS = 90 * 24 * 3600 * 1000;
 const secret = () => {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return btoa(String.fromCharCode(...bytes))
@@ -45,7 +45,7 @@ async function createSession(env: Env) {
   ]);
   return session;
 }
-// The owner password opens the same 30-day session as a link. Off when OWNER_PASSWORD is unset.
+// The owner password opens the same 90-day session as a link. Off when OWNER_PASSWORD is unset.
 export async function signInWithPassword(env: Env, request: Request, password: unknown) {
   if (!env.OWNER_PASSWORD) throw new AppError('not_found', 'Not found.', 404);
   const wait = await apiPermit(env.DB, 'owner-password', clientIp(request), 3000);
