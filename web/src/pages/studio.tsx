@@ -172,7 +172,11 @@ function ProductList({ params, setup }: { params: URLSearchParams; setup: Studio
             {list.data.products.map((p) => (
               <a
                 key={p.parent}
-                href={href('studio', { account: accountId, asin: p.parent })}
+                href={href('studio', {
+                  account: accountId,
+                  asin: p.parent,
+                  variant: p.matched ?? undefined,
+                })}
                 className="bg-card hover:border-primary/40 flex flex-col overflow-hidden rounded-xl border transition-colors"
               >
                 <div className="grid aspect-square place-items-center border-b bg-white p-3">
@@ -323,7 +327,7 @@ function ProductView({ params, setup }: { params: URLSearchParams; setup: Studio
     refetchInterval: (q) =>
       q.state.data?.runs.some((r) => r.options.some((o) => o.status === 'running')) ? 4000 : false,
   });
-  const [variant, setVariant] = React.useState(0);
+  const [variant, setVariant] = React.useState(-1);
   const [shown, setShown] = React.useState(0);
   const [type, setType] = React.useState('lifestyle');
   const [source, setSource] = React.useState(0);
@@ -374,7 +378,10 @@ function ProductView({ params, setup }: { params: URLSearchParams; setup: Studio
   if (product.error) return <ErrorState error={product.error} retry={product.refetch} />;
   if (!product.data) return <PageSkeleton />;
   const p = product.data;
-  const v = p.variations[Math.min(variant, p.variations.length - 1)]!;
+  // Opened from a search for one variation: start on that one.
+  const wanted = p.variations.findIndex((x) => x.asin === params.get('variant'));
+  const v =
+    p.variations[variant >= 0 ? Math.min(variant, p.variations.length - 1) : Math.max(wanted, 0)]!;
   const t: StudioType = setup.types.find((x) => x.id === type) ?? setup.types[0]!;
   const groups = [...new Set(setup.types.map((x) => x.group))];
   const shownImg = v.images[Math.min(shown, v.images.length - 1)];
@@ -446,7 +453,7 @@ function ProductView({ params, setup }: { params: URLSearchParams; setup: Studio
                   <Button
                     key={x.asin}
                     size="sm"
-                    variant={i === variant ? 'default' : 'outline'}
+                    variant={x.asin === v.asin ? 'default' : 'outline'}
                     onClick={() => {
                       setVariant(i);
                       setShown(0);

@@ -83,6 +83,7 @@ export async function listStudioProducts(env: Env, input: unknown) {
     image_count: number;
     variations: number;
     units: number;
+    matched: string | null;
     total: number;
   }>(
     env.DB,
@@ -98,13 +99,20 @@ export async function listStudioProducts(env: Env, input: unknown) {
        FROM sp_catalog_items c LEFT JOIN sales s ON s.asin=c.asin
        WHERE c.account_id=?1
        WINDOW w AS (PARTITION BY coalesce(c.parent_asin,c.asin))),
+     -- A search matches a family when any of its variations matches, not only the one on the tile.
+     hit AS (
+       SELECT parent, max(rk=1) AS on_tile, min(asin) AS matched FROM fam
+       WHERE title LIKE ?2 ESCAPE '\\' OR asin LIKE ?2 ESCAPE '\\' OR parent LIKE ?2 ESCAPE '\\'
+       GROUP BY parent),
      picked AS (
-       SELECT * FROM fam WHERE rk=1
-         AND (?2 IS NULL OR title LIKE ?2 ESCAPE '\\' OR asin LIKE ?2 ESCAPE '\\' OR parent LIKE ?2 ESCAPE '\\')
-         AND (?3<>'few' OR image_count<7)
-         AND (?3<>'variations' OR variations>1))
+       SELECT f.*, CASE WHEN h.on_tile THEN NULL ELSE h.matched END AS matched
+       FROM fam f LEFT JOIN hit h ON h.parent=f.parent
+       WHERE f.rk=1
+         AND (?2 IS NULL OR h.parent IS NOT NULL)
+         AND (?3<>'few' OR f.image_count<7)
+         AND (?3<>'variations' OR f.variations>1))
      SELECT parent, asin, title, brand, main_image, image_count, variations, family_units AS units,
-       count(*) OVER () AS total
+       matched, count(*) OVER () AS total
      FROM picked ORDER BY family_units DESC, parent LIMIT ?4 OFFSET ?5`,
     [p.accountId, like, p.filter, PAGE, (p.page - 1) * PAGE],
   );
@@ -127,6 +135,8 @@ export async function listStudioProducts(env: Env, input: unknown) {
       imageCount: Number(r.image_count),
       variations: Number(r.variations),
       units30: Number(r.units),
+      // The variation the search found, when it is not the one on the tile.
+      matched: r.matched,
     })),
   };
 }
