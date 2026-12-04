@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { env as bindings } from 'cloudflare:test';
-import type { Env, Run } from '../../src/types';
+import type { Run } from '../../src/types';
+import { withCloudflareDefaults } from '../../src/platform/cloudflare';
 import { insertAccount, resetDB, sampleAccount, samplePlan } from '../helpers';
 import { run } from '../../src/db/client';
 import { encrypt } from '../../src/auth/crypto';
@@ -18,7 +19,7 @@ import {
   studioImage,
   studioSetup,
 } from '../../src/studio/service';
-const env = bindings as unknown as Env;
+const env = withCloudflareDefaults(bindings);
 const SELLER = 'seller_studio';
 const IMG = (f: string) => 'https://m.media-amazon.com/images/I/' + f;
 // One catalog item as the Catalog Items API sends it: several sizes per image slot.
