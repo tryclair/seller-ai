@@ -195,6 +195,14 @@ it('lists one tile per parent and filters, searches and opens a family', async (
   expect(
     (await listStudioProducts(env, { accountId: SELLER, q: 'SINGLE' })).products[0]!.parent,
   ).toBe('B0SINGLE01');
+  // Searching a variation that is not on the tile still finds its family, and says which one.
+  const byChild = await listStudioProducts(env, { accountId: SELLER, q: 'B0CHILD002' });
+  expect(byChild.products).toMatchObject([
+    { parent: 'B0PARENT01', asin: 'B0CHILD001', matched: 'B0CHILD002' },
+  ]);
+  const byTile = await listStudioProducts(env, { accountId: SELLER, q: 'B0CHILD001' });
+  expect(byTile.products).toMatchObject([{ parent: 'B0PARENT01', matched: null }]);
+  expect((await listStudioProducts(env, { accountId: SELLER, q: 'Clear' })).total).toBe(1);
   const fam = await getStudioProduct(env, SELLER, 'B0PARENT01');
   expect(fam.parent).toBe('B0PARENT01');
   expect(fam.variations.map((v) => v.asin).sort()).toEqual(['B0CHILD001', 'B0CHILD002']);

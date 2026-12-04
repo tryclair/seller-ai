@@ -182,6 +182,7 @@ export interface StudioProducts {
     imageCount: number;
     variations: number;
     units30: number;
+    matched: string | null;
   }[];
 }
 export interface StudioOption {
