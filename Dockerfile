@@ -1,12 +1,12 @@
 # Seller AI on any server: one container, data in /data. See docs/self-host.md.
-FROM node:22-slim AS build
+FROM node:26-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build:ui && npm run build:node
 
-FROM node:22-slim
+FROM node:26-slim
 ENV NODE_ENV=production DATA_DIR=/data BIND=0.0.0.0 PORT=8787
 WORKDIR /app
 # The bundle holds every dependency, so the image needs no node_modules.
