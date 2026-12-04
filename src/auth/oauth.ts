@@ -78,6 +78,8 @@ export async function authorize(request: Request, env: OAuthEnv): Promise<Respon
     );
   }
 }
+// Claude stays connected for 90 days from sign-in; refreshing does not extend it.
+export const REFRESH_TOKEN_TTL = 90 * 24 * 3600;
 export function provider(env: Env, origin: string) {
   return new OAuthProvider<OAuthEnv>({
     apiRoute: '/mcp',
@@ -98,6 +100,6 @@ export function provider(env: Env, origin: string) {
       resource_name: 'Sellerinfra reports',
     },
     accessTokenTTL: 3600,
-    refreshTokenTTL: 2592000,
+    refreshTokenTTL: REFRESH_TOKEN_TTL,
   });
 }
