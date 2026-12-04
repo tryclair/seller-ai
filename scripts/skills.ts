@@ -20,7 +20,7 @@ export function withShared(text: string, shared: string) {
   if (a < 0 || b < a) throw new Error('missing shared block markers');
   return text.slice(0, a + START.length) + '\n\n' + shared.trim() + '\n\n' + text.slice(b);
 }
-// A skill that only carries out changes (ads-ops) has no analysis, so it leaves the block out.
+// A skill that only carries out changes (ads-ops, sc-ops) has no analysis, so it leaves the block out.
 export const hasShared = (text: string) => text.includes(START);
 const sharing = () =>
   skillDirs().filter((name) => hasShared(readFileSync(skillPath(name), 'utf8')));

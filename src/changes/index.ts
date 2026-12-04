@@ -10,6 +10,7 @@ import { toSnake, type Row as WireRow } from './wire';
 import { portfolioNames } from './lookup';
 import { audit, type Via } from './audit';
 import { getListing, patchFor, patchListing, type ListingNow } from './listings';
+import { checkImage, slotName, zoomable } from './images';
 import {
   ChangeItem,
   Proposal,
@@ -167,6 +168,7 @@ function listingBefore(l: ListingNow): Before {
     title: l.title,
     bullets: l.bullets,
     description: l.description,
+    images: l.images,
   };
 }
 // Current values on Amazon for every edit, read live. Creates have no value before.
@@ -315,6 +317,10 @@ function describe(
       return `Listing ${c.sku}: stock ${String(bb.quantity ?? 'not set')} → ${c.quantity}`;
     case 'listing_text':
       return `Listing ${c.sku}: new ${[c.title && 'title', c.bullets && 'bullets', c.description && 'description'].filter(Boolean).join(', ')}`;
+    case 'listing_image': {
+      const had = (bb.images as Record<string, string> | undefined)?.[c.slot];
+      return `Listing ${c.sku}: ${had ? 'replace' : 'add'} ${slotName(c.slot)} → ${c.url}`;
+    }
   }
 }
 // The safety limits from the setup page. An undo skips them: it puts back what was there.
@@ -428,6 +434,24 @@ export async function proposeChanges(
       400,
     );
   checkShape(a, p.items);
+  // Image links: turned into direct links and downloaded once, so a bad link fails here.
+  const imageNotes = new Map<number, string>();
+  for (const [i, c] of p.items.entries())
+    if (c.type === 'listing_image') {
+      let info;
+      try {
+        info = await checkImage(c.url);
+      } catch (error) {
+        if (error instanceof AppError)
+          throw new AppError(error.code, `${c.sku} ${slotName(c.slot)}: ${error.message}`, 400);
+        throw error;
+      }
+      p.items[i] = { ...c, url: info.url };
+      imageNotes.set(
+        i,
+        `${info.width}×${info.height} px${zoomable(info) ? '' : ', too small for zoom'}`,
+      );
+    }
   const before = await readBefore(env, a, p.items);
   if (!opts.undoOf) {
     const over = p.items
@@ -475,7 +499,9 @@ export async function proposeChanges(
   const items: StoredItem[] = p.items.map((change, i) => ({
     change,
     before: before[i]!,
-    label: describe(change, before[i]!, a.currency_code, names),
+    label:
+      describe(change, before[i]!, a.currency_code, names) +
+      (imageNotes.has(i) ? ` (${imageNotes.get(i)})` : ''),
     undoable: undoable(change),
   }));
   const id = 'chg_' + crypto.randomUUID().replaceAll('-', '').slice(0, 20);
@@ -567,6 +593,8 @@ export async function discardChangeSet(env: Env, id: string, via: Via = 'claude'
 }
 // The fields an edit touches, read from a value-before, so a later change on Amazon can be spotted.
 function touched(c: ChangeItem, b: Before) {
+  if (c.type === 'listing_image')
+    return JSON.stringify((b?.images as Record<string, string> | undefined)?.[c.slot] ?? null);
   const keys = Object.keys(c).filter(
     (k) => !['type', 'sku'].includes(k) && (!k.endsWith('Id') || k === 'portfolioId'),
   );
@@ -1026,6 +1054,10 @@ export async function proposeUndo(env: Env, id: string, via: Via = 'claude') {
       if (c.description && bb.description) t.description = bb.description;
       if (Object.keys(t).length)
         back.push({ type: 'listing_text', sku: c.sku, ...t } as ChangeItem);
+    } else if (c.type === 'listing_image') {
+      // Puts back the image that was there. A slot that was empty is left with the new image.
+      const old = (bb.images as Record<string, string> | undefined)?.[c.slot];
+      if (old) back.push({ type: 'listing_image', sku: c.sku, slot: c.slot, url: old });
     }
   });
   if (!back.length)

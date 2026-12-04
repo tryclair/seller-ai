@@ -1,3 +1,4 @@
+import { IMAGE_SLOTS, imageAttribute, type ImageSlot } from './images';
 import type { Account, Env } from '../types';
 import { spHost } from '../amazon/marketplaces';
 import { AppError } from '../errors';
@@ -17,6 +18,8 @@ export type ListingNow = {
   bullets: string[];
   description: string | null;
   language: string;
+  // The image link in each slot that has one.
+  images: Partial<Record<ImageSlot, string>>;
 };
 const noRole = () =>
   new AppError(
@@ -66,11 +69,18 @@ export async function getListing(env: Env, a: Account, sku: string): Promise<Lis
     description: text('product_description')[0]?.value ?? null,
     language:
       text('item_name')[0]?.language_tag ?? text('bullet_point')[0]?.language_tag ?? 'en_US',
+    images: Object.fromEntries(
+      IMAGE_SLOTS.flatMap((slot) => {
+        const v = (attrs[imageAttribute(slot)] as { media_location?: string }[] | undefined)?.[0]
+          ?.media_location;
+        return v ? [[slot, v]] : [];
+      }),
+    ),
   };
 }
 type ListingChange = Extract<
   ChangeItem,
-  { type: 'listing_price' | 'listing_quantity' | 'listing_text' }
+  { type: 'listing_price' | 'listing_quantity' | 'listing_text' | 'listing_image' }
 >;
 export function patchFor(a: Account, change: ListingChange, now: ListingNow) {
   const m = a.marketplace_id,
@@ -111,6 +121,12 @@ export function patchFor(a: Account, change: ListingChange, now: ListingNow) {
         value: [t(change.description)],
       });
   }
+  if (change.type === 'listing_image')
+    patches.push({
+      op: 'replace',
+      path: '/attributes/' + imageAttribute(change.slot),
+      value: [{ media_location: change.url, marketplace_id: m }],
+    });
   return { productType: now.productType, patches };
 }
 // Sends the patch, or with preview only asks Amazon whether it would be accepted.
