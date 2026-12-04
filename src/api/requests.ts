@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Env, Plan } from '../types';
-import { one, run as exec, list } from '../db/client';
+import { all, one, run as exec, list } from '../db/client';
 import { account, run } from '../db/control';
 import { AppError } from '../errors';
 import { getJob, REPORT_JOBS } from '../registry';
@@ -208,4 +208,46 @@ export async function replayItems(env: Env, body: unknown): Promise<WorkItem[]> 
   return items.sort((a, b) =>
     BigInt(a.frozenPlan!.generation) < BigInt(b.frozenPlan!.generation) ? -1 : 1,
   );
+}
+
+// Sync now, from the Data page: one report, or every report of the account when no job is given.
+// It runs while scheduled syncs are paused, and a report paused after repeated failures gets one
+// more attempt. Reports already syncing are skipped; one that needs a fix is refused.
+export async function syncNow(env: Env, body: unknown) {
+  const input = z
+    .object({ accountId: z.string(), job: z.string().optional() })
+    .strict()
+    .parse(body);
+  const a = await account(env.DB, input.accountId);
+  const states = await all<{
+    job: string;
+    active_run_id: string | null;
+    blocked_reason: string | null;
+  }>(
+    env.DB,
+    'SELECT job,active_run_id,blocked_reason FROM control_pipeline_state WHERE account_id=? AND enabled=1',
+    [a.id],
+  );
+  const ready = (s: (typeof states)[number]) =>
+    !s.active_run_id && (!s.blocked_reason || s.blocked_reason === 'repeated_failure');
+  let jobs: string[];
+  if (input.job) {
+    const state = states.find((s) => s.job === input.job);
+    if (state?.active_run_id)
+      throw new AppError('already_running', 'This report is already syncing.', 409);
+    if (state?.blocked_reason && state.blocked_reason !== 'repeated_failure')
+      throw new AppError('needs_attention', 'This report needs a fix before it can sync.', 409);
+    jobs = [input.job];
+  } else {
+    jobs = states.filter(ready).map((s) => s.job);
+    if (!jobs.length)
+      throw new AppError('nothing_to_sync', 'Every report is already syncing or needs a fix.', 409);
+  }
+  const items = await syncItems(env, { accountId: a.id, jobs });
+  await exec(
+    env.DB,
+    "UPDATE control_pipeline_state SET blocked_reason=NULL WHERE account_id=? AND job IN (SELECT value FROM json_each(?)) AND blocked_reason='repeated_failure' AND active_run_id IS NULL",
+    [a.id, list(jobs)],
+  );
+  return saveRequest(env, id('ui'), 'POST', '/ui/api/sync', input, items);
 }

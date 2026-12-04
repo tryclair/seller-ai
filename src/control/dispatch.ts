@@ -5,6 +5,7 @@ import { REPORT_JOBS } from '../registry';
 import { claim, type WorkItem } from './claims';
 import { AppError } from '../errors';
 import { log } from '../util';
+import { pausedSince } from './pause';
 export async function seedJobs(env: Env) {
   const db = env.DB;
   const jobs = REPORT_JOBS.map((j) => ({
@@ -79,11 +80,14 @@ export async function dispatch(env: Env) {
       }
     }
   }
-  const due = await all<{ account_id: string; job: string }>(
-    db,
-    'SELECT account_id,job FROM control_pipeline_state WHERE enabled=1 AND blocked_reason IS NULL AND active_run_id IS NULL AND next_due_at<=? ORDER BY next_due_at,account_id,job LIMIT 100',
-    [now()],
-  );
+  // A pause stops only the schedule; syncs someone asked for (above) still run.
+  const due = (await pausedSince(db))
+    ? []
+    : await all<{ account_id: string; job: string }>(
+        db,
+        'SELECT account_id,job FROM control_pipeline_state WHERE enabled=1 AND blocked_reason IS NULL AND active_run_id IS NULL AND next_due_at<=? ORDER BY next_due_at,account_id,job LIMIT 100',
+        [now()],
+      );
   for (const item of due) {
     const r = await claim(db, env, item.account_id, item.job);
     if (r) ready.push(r);
