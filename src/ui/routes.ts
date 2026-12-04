@@ -13,6 +13,7 @@ import {
 } from './auth';
 import { settingsView, saveSettings, removeSetting, connectModes } from '../settings';
 import { accountsView, dataView, memoryFiles, memoryFile, trendsView } from './views';
+import { productsView } from './products';
 import {
   startConnect,
   connectState,
@@ -36,6 +37,16 @@ import {
   changeSettings,
   saveChangeSettings,
 } from '../changes';
+import {
+  studioSetup,
+  listStudioProducts,
+  getStudioProduct,
+  createStudioRun,
+  getStudioRun,
+  makeStudioOption,
+  saveStudioOption,
+  studioImage,
+} from '../studio/service';
 const COUNTRIES = [
   'IN',
   'US',
@@ -64,11 +75,11 @@ const json = (body: unknown, status = 200) => Response.json(body, { status, head
 const PAGE_HEADERS = {
   ...headers,
   'content-security-policy':
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://m.media-amazon.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   'referrer-policy': 'no-referrer',
 };
 const landing = (to: string | null) =>
-  to && /^(accounts|data|memory|connect|integrations|changes|team|settings)$/.test(to) ? '#/' + to : '';
+  to && /^(accounts|products|data|memory|connect|integrations|changes|team|settings)$/.test(to) ? '#/' + to : '';
 async function asset(env: Env, request: Request, path: string) {
   const response = await env.ASSETS.fetch(new URL(path, request.url));
   const out = new Response(response.body, response);
@@ -145,6 +156,7 @@ export async function handleUI(request: Request, env: Env): Promise<Response> {
       });
     if (method === 'GET' && api === '/accounts') return json(await accountsView(env));
     if (method === 'GET' && api === '/trends') return json(await trendsView(env));
+    if (method === 'GET' && api === '/products') return json(await productsView(env, url));
     if (method === 'GET' && api === '/data')
       return json(await dataView(env, url.searchParams.get('accountId') ?? undefined));
     if (method === 'GET' && api === '/memory')
@@ -166,6 +178,24 @@ export async function handleUI(request: Request, env: Env): Promise<Response> {
       return json(await connectState(env, connect[1]!));
     if (connect && method === 'POST' && connect[2])
       return json(await finishConnect(env, connect[1]!, await jsonBody(request)));
+    if (method === 'GET' && api === '/studio') return json(await studioSetup(env));
+    if (method === 'GET' && api === '/studio/products')
+      return json(await listStudioProducts(env, Object.fromEntries(url.searchParams)));
+    const studioProduct = /^\/studio\/products\/([A-Z0-9]{10})$/.exec(api);
+    if (studioProduct && method === 'GET')
+      return json(
+        await getStudioProduct(env, url.searchParams.get('accountId') ?? '', studioProduct[1]!),
+      );
+    if (method === 'POST' && api === '/studio/runs')
+      return json(await createStudioRun(env, await jsonBody(request)), 201);
+    const studioRun = /^\/studio\/runs\/(img_[a-z0-9]{1,40})(?:\/options\/([0-9])(\/image|\/save)?)?$/.exec(api);
+    if (studioRun && method === 'GET' && !studioRun[2]) return json(await getStudioRun(env, studioRun[1]!));
+    if (studioRun && method === 'POST' && studioRun[2] && !studioRun[3])
+      return json(await makeStudioOption(env, studioRun[1]!, Number(studioRun[2])));
+    if (studioRun && method === 'POST' && studioRun[3] === '/save')
+      return json(await saveStudioOption(env, studioRun[1]!, Number(studioRun[2]), await jsonBody(request)));
+    if (studioRun && method === 'GET' && studioRun[3] === '/image')
+      return studioImage(env, studioRun[1]!, Number(studioRun[2]), url.searchParams.get('download') === '1');
     if (method === 'GET' && api === '/changes') return json(await listChangeSets(env));
     if (method === 'GET' && api === '/change-settings') return json(await changeSettings(env));
     if (method === 'POST' && api === '/change-settings')

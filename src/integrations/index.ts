@@ -30,6 +30,8 @@ async function secretFor(env: Env, id: string): Promise<Secret | undefined> {
   if (id === 'keepa' && env.KEEPA_API_KEY) return { key: env.KEEPA_API_KEY };
   return undefined;
 }
+// Studio reads the image keys directly; Claude never does.
+export const integrationSecret = secretFor;
 export const keepaKey = async (env: Env) => (await secretFor(env, 'keepa'))?.key;
 // Resolves saved keys into the environment so existing checks see them.
 export async function withIntegrations(env: Env): Promise<Env> {

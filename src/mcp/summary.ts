@@ -31,6 +31,7 @@ const NAMES: Record<string, string> = {
   sp_orders: 'Orders',
   sp_returns: 'Returns',
   sp_listings: 'Listings',
+  sp_catalog_items: 'Product catalog (titles, images, variations)',
   sp_settlements: 'Settlements',
   sp_sales_traffic: 'Sales and traffic',
   sp_ba_search_terms: 'Brand Analytics search terms',

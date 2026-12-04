@@ -196,7 +196,9 @@ it('saves, checks, and removes integration keys, and switches the Keepa report w
         "SELECT enabled FROM control_pipeline_state WHERE job='ext_product_details'",
       ).first<{ enabled: number }>()
     )?.enabled;
-  expect(await (await call('/integrations')).json()).toMatchObject([
+  const offered = (await (await call('/integrations')).json()) as { id: string }[];
+  expect(offered.map((i) => i.id)).toEqual(['keepa', 'junglescout', 'gemini', 'openai']);
+  expect(offered.slice(0, 2)).toMatchObject([
     { id: 'keepa', connected: false, syncs: true, logo: 'keepa.png' },
     { id: 'junglescout', connected: false, syncs: false },
   ]);
@@ -235,7 +237,7 @@ it('saves, checks, and removes integration keys, and switches the Keepa report w
   });
   expect(js.status).toBe(200);
   const listed = (await (await call('/integrations')).json()) as Record<string, unknown>[];
-  expect(listed).toMatchObject([
+  expect(listed.slice(0, 2)).toMatchObject([
     { id: 'keepa', connected: true, fromInstall: false, hint: '…kkkk' },
     { id: 'junglescout', connected: true, hint: '…jjjj' },
   ]);

@@ -22,6 +22,7 @@ import {
 } from '../amazon/sp-client';
 import { adsRequest, createAdsReport, getAdsReport, portfolioPage } from '../amazon/ads-client';
 import { keepaProducts } from '../amazon/keepa-client';
+import { catalogItems, CATALOG_BATCH, CATALOG_MAX_PARTS } from '../amazon/sp-catalog';
 import { marketplace } from '../amazon/marketplaces';
 import { archive, readManifest } from '../load/archive';
 import { makeChunks } from '../load/chunks';
@@ -125,6 +126,34 @@ export async function freezeInputs(env: Env, r: Run, a: Account, job: ReportJob)
       asins: batch,
       options: { asin: batch.join(' ') },
     }));
+  } else if (job.name === 'sp_catalog_items') {
+    // Every listed ASIN not fetched in the last 7 days, 20 per catalog call. A large catalog is
+    // spread over several runs so one run stays under the part limit.
+    const asins = (
+      await all<{ asin: string }>(
+        env.DB,
+        `SELECT DISTINCT l.asin1 AS asin FROM sp_listings l
+         LEFT JOIN control_partitions p ON p.account_id=l.account_id AND p.job=? AND p.partition_key=json_array(l.asin1,?)
+         WHERE l.account_id=? AND l.asin1 IS NOT NULL AND l.asin1<>''
+           AND (p.source_captured_at IS NULL OR p.source_captured_at < ?)
+         ORDER BY p.source_captured_at IS NOT NULL, l.asin1 LIMIT ?`,
+        [
+          job.name,
+          a.marketplace_id,
+          a.id,
+          new Date(+new Date(r.plan.asOf) - 7 * 86400000).toISOString(),
+          CATALOG_BATCH * CATALOG_MAX_PARTS,
+        ],
+      )
+    ).map((x) => String(x.asin));
+    inputKeys = asins.map((asin) => canonical([asin, a.marketplace_id]));
+    parts = [];
+    for (let i = 0; i < asins.length; i += CATALOG_BATCH)
+      parts.push({
+        id: `catalog_${i / CATALOG_BATCH}`,
+        asins: asins.slice(i, i + CATALOG_BATCH),
+        options: { marketplace: a.marketplace_id },
+      });
   } else if (job.provider === 'keepa') {
     const domain = marketplace(a.country_code).keepaDomain;
     if (!domain)
@@ -309,6 +338,7 @@ export async function downloadSource(
     compression: 'gzip' | 'none' = 'none';
   if (job.name === 'ads_portfolio') response = await portfolioPage(env, a, r, nextToken);
   else if (job.provider === 'keepa') response = await keepaProducts(env, a, r, s.part);
+  else if (job.name === 'sp_catalog_items') response = await catalogItems(env, a, r, s.part);
   else {
     let url: string;
     if (job.provider === 'ads') {
