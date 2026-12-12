@@ -4,10 +4,9 @@
 
 **Your own AI-first seller platform, running on infrastructure you own.**
 
-Open source, by [Clair](https://tryclair.com). Built for Amazon brands, sellers
-and agencies.
+By [Clair](https://tryclair.com). Built for Amazon brands, sellers and agencies.
 
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+[![License: Seller AI License](https://img.shields.io/badge/license-Seller%20AI%20License-blue.svg)](LICENSE)
 [![Runs on Cloudflare or Docker](https://img.shields.io/badge/runs%20on-Cloudflare%20%7C%20Docker-f38020.svg)](#install-it-for-your-business)
 [![Works with Claude](https://img.shields.io/badge/works%20with-Claude%20via%20MCP-d97757.svg)](https://modelcontextprotocol.io/)
 
@@ -21,7 +20,7 @@ and agencies.
 
 ## What is Seller AI?
 
-Seller AI by [Clair](https://tryclair.com) is an open-source tool for deploying
+Seller AI by [Clair](https://tryclair.com) is a tool for deploying
 your own AI-first seller platform for your Amazon business. You install it once,
 in a cloud account or on a server that belongs to you. From then on it collects
 your Amazon advertising, sales and finance data every day, keeps all of it, and
@@ -75,7 +74,7 @@ install runs on Cloudflare's $5/month plan.
 | Your history          | Kept while you pay      | Kept for good                    |
 | Raw Amazon reports    | Rarely available        | Every file kept                  |
 | Using the data        | Their dashboards        | Ask AI, query it, or build on it |
-| Source code           | Closed                  | Open, AGPL-3.0                   |
+| Source code           | Closed                  | Source available                 |
 
 ## How it works
 
@@ -605,26 +604,15 @@ and docs.
 3. Add tests for the change and its failure paths.
 4. Run `npm run check` and `npm run format:check` before opening a pull request.
 5. Never change a released migration. Add a new one.
-6. By opening a pull request you agree that your contribution is licensed under
-   the AGPL-3.0, and that Clair may also offer it under other license terms.
-   This lets Clair keep a commercial license available for companies that
-   cannot use the AGPL.
+6. By opening a pull request you agree to the contribution terms in section 8
+   of the [LICENSE](LICENSE).
 
 Please report security problems privately. See [SECURITY.md](SECURITY.md).
 
 ## License
 
-Seller AI is released under the
-[GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0).
-
-In short: you can use, change and run it for free, including for your own
-business. If you change it and let other people use your changed version over
-a network, for example as a hosted service for clients, you must offer them
-the source code of your changes under the same license. Running it for your
-own business and team needs nothing extra.
-
-For a commercial license without these terms, email Clair at
-[dhiraj@tryclair.com](mailto:dhiraj@tryclair.com).
+Be aware that Seller AI has a special license and requires obtaining a company
+license in some cases. Read the [LICENSE](LICENSE) page for more information.
 
 Amazon, Amazon Ads, Seller Central and Vendor Central are trademarks of
 Amazon.com, Inc. Seller AI is not affiliated with or endorsed by Amazon.
