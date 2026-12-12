@@ -27,7 +27,9 @@ import {
   removeIntegration,
   withIntegrations,
 } from '../integrations';
-import { seedJobs } from '../control/dispatch';
+import { dispatch, seedJobs } from '../control/dispatch';
+import { setPaused } from '../control/pause';
+import { syncNow } from '../api/requests';
 import {
   listChangeSets,
   getChangeSet,
@@ -159,6 +161,16 @@ export async function handleUI(request: Request, env: Env): Promise<Response> {
     if (method === 'GET' && api === '/products') return json(await productsView(env, url));
     if (method === 'GET' && api === '/data')
       return json(await dataView(env, url.searchParams.get('accountId') ?? undefined));
+    if (method === 'POST' && api === '/sync') {
+      const started = await syncNow(env, await jsonBody(request));
+      // Claim it now so the page shows it running; the cron would pick it up within a minute.
+      await dispatch(env).catch(() => {});
+      return json(started, 202);
+    }
+    if (method === 'POST' && api === '/pause') {
+      const body = z.object({ paused: z.boolean() }).strict().parse(await jsonBody(request));
+      return json(await setPaused(env.DB, body.paused));
+    }
     if (method === 'GET' && api === '/memory')
       return json(await memoryFiles(env, url.searchParams.get('accountId') ?? ''));
     if (method === 'GET' && api === '/memory/file')

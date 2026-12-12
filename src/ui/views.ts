@@ -1,3 +1,4 @@
+import { pausedSince } from '../control/pause';
 import type { Env } from '../types';
 import { all, one, now } from '../db/client';
 import { getJob } from '../registry';
@@ -139,7 +140,7 @@ export async function accountsView(env: Env) {
 }
 export async function dataView(env: Env, accountId?: string) {
   if (accountId) await account(env.DB, accountId);
-  return { reports: await jobs(env, accountId) };
+  return { reports: await jobs(env, accountId), pausedSince: await pausedSince(env.DB) };
 }
 const DAY_FILE = /^\d{4}-\d{2}-\d{2}\.md$/;
 export async function memoryFiles(env: Env, accountId: string) {

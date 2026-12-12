@@ -1,3 +1,4 @@
+import { IMAGE_SLOTS } from './images';
 import { z } from 'zod';
 // Changes Claude may propose. Each is one typed edit, never a raw API call, so the engine can show
 // it, check it against the limits, record the value before, and undo it.
@@ -268,6 +269,13 @@ export const ChangeItem = z.discriminatedUnion('type', [
     title: z.string().min(1).max(500).optional(),
     bullets: z.array(z.string().min(1).max(1000)).min(1).max(10).optional(),
     description: z.string().min(1).max(4000).optional(),
+  }),
+  // url is a public https link to the image (Imgur, Dropbox or any host that serves the image).
+  z.object({
+    type: z.literal('listing_image'),
+    sku: z.string().min(1).max(200),
+    slot: z.enum(IMAGE_SLOTS),
+    url: z.string().min(8).max(2000),
   }),
 ]);
 export type ChangeItem = z.infer<typeof ChangeItem>;

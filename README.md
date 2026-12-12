@@ -123,7 +123,7 @@ install runs on Cloudflare's $5/month plan.
 **An AI assistant that knows your business**
 
 - Works with Claude (desktop, web or Claude Code) and any app that supports MCP.
-- 39 ready-made playbooks. 16 work on synced data today, such as wasted spend
+- 40 ready-made playbooks. 17 work on synced data today, such as wasted spend
   hunt, bid and budget review, search term harvesting and TACoS analysis. 15
   more work with Keepa, Jungle Scout or something you paste in. The rest wait
   for data that is not synced yet. See [the skills guide](docs/skills.md).
@@ -370,7 +370,7 @@ src/
   index.ts     Cloudflare host; node.ts is the Node host
 web/           The setup page: React, Tailwind and shadcn/ui, built by Vite into ui/
 migrations/    D1 tables and read views
-sellerinfra-skills/  39 seller playbooks, one folder each, as a Claude plugin (docs/skills.md)
+sellerinfra-skills/  40 seller playbooks, one folder each, as a Claude plugin (docs/skills.md)
 scripts/       Setup, schema generation, job catalog, and status
 test/          Unit tests; engine tests run in workerd and on Node; Node host tests
 ```
