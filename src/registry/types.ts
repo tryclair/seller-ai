@@ -59,7 +59,7 @@ export function mapColumns(
 }
 export function defineJob(
   input: Omit<ReportJob, 'map'> & {
-    mapper?: (raw: Row, account: Account, plan: Plan, part: Part, ordinal: number) => Row;
+    mapper?: (raw: Row, account: Account, plan: Plan, part: Part, ordinal: number) => Row | null;
   },
 ): ReportJob {
   const { mapper, ...job } = input;
@@ -69,7 +69,9 @@ export function defineJob(
   }
   return {
     ...job,
-    map: (raw, a, p, part, n) =>
-      mapColumns(job.columns, job.key, mapper ? mapper(raw, a, p, part, n) : raw, a, p, part, n),
+    map: (raw, a, p, part, n) => {
+      const row = mapper ? mapper(raw, a, p, part, n) : raw;
+      return row === null ? null : mapColumns(job.columns, job.key, row, a, p, part, n);
+    },
   };
 }

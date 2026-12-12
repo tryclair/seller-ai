@@ -77,7 +77,11 @@ export interface ReportJob {
   description: string;
   blockedReason?: string;
   options?: Record<string, string>;
-  map(raw: Row, account: Account, plan: Plan, part: Part, ordinal: number): Row;
+  /** Send the window as exact account-local times. Only for reports that filter by the exact
+   *  time of each event (orders, returns). Every other report gets plain UTC calendar dates. */
+  exactTimes?: boolean;
+  /** Returns null for a source row that is only checked, never stored. */
+  map(raw: Row, account: Account, plan: Plan, part: Part, ordinal: number): Row | null;
 }
 export interface Run {
   id: string;

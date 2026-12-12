@@ -3,6 +3,8 @@ import { c } from '../types';
 import { period, fields } from './fields';
 import { mapAnalytics } from './mappers';
 export default sellerJob('sp_ba_catalog_performance', {
+  // v2: Sunday-to-Saturday weeks as plain UTC dates. v1 sent Saturday or Sunday ends.
+  version: 2,
   columns: {
     ...period,
     ...fields('asin'),
