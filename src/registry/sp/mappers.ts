@@ -75,7 +75,18 @@ export function mapReturn(raw: Row): Row {
     return_event_id: r.return_event_id ?? r.amazon_rma_id ?? r.rma_id,
   };
 }
-export function mapSalesTraffic(raw: Row, _a: Account, plan: Plan): Row {
+export function mapSalesTraffic(raw: Row, _a: Account, plan: Plan): Row | null {
+  if (typeof raw.date === 'string') {
+    // An entry from salesAndTrafficByDate: Amazon's own record of the day the report covers.
+    // The ASIN rows carry no date, so this is the only proof they hold one day.
+    if (raw.date !== plan.window.start)
+      throw new AppError(
+        'outside_window',
+        `Amazon returned ${raw.date} in the report for ${plan.window.start}.`,
+        422,
+      );
+    return null;
+  }
   return {
     ...raw,
     report_date: plan.window.start,

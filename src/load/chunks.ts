@@ -84,7 +84,8 @@ export async function makeChunks(
     job.format === 'tsv' ? tsvRows(body, headers) : jsonRows(body, job.jsonPaths ?? ['$.*']);
   let lines: string[] = [],
     size = 0,
-    count = 0;
+    count = 0, // source rows read, including check rows; the mapper's ordinal
+    stored = 0; // rows written to chunks; publish compares this with the staged rows
   const chunks: string[] = [];
   const flush = async () => {
     if (!lines.length) return;
@@ -98,8 +99,9 @@ export async function makeChunks(
   };
   try {
     for await (const value of rows) {
-      const mapped = job.map(value, account, raw.plan, raw.part, count++),
-        keyValues = job.key.map((k) => mapped[k]);
+      const mapped = job.map(value, account, raw.plan, raw.part, count++);
+      if (mapped === null) continue;
+      const keyValues = job.key.map((k) => mapped[k]);
       const rowKey = await sha256(canonical(keyValues));
       let partitionKey = String(mapped[job.dateColumn ?? 'report_date'] ?? raw.plan.window.start);
       if (job.partitionKind === 'snapshot') partitionKey = 'current';
@@ -128,6 +130,7 @@ export async function makeChunks(
         throw new AppError('row_too_large', 'Mapped source row exceeds 1 MiB.', 422);
       if (size + n > 2 * 1024 * 1024) await flush();
       lines.push(line);
+      stored++;
       size += n;
       if (lines.length >= 5000) await flush();
     }
@@ -160,7 +163,7 @@ export async function makeChunks(
     version: 1,
     sourceId: raw.sourceId,
     chunks,
-    rows: count,
+    rows: stored,
     rawManifestKey: rawKey,
   };
   await env.RAW.put(manifestKey, JSON.stringify(manifest));

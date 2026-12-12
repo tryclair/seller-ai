@@ -36,6 +36,8 @@ describe('report contracts', () => {
     expect(getJob('sp_ba_search_terms').key).toContain('clicked_asin'));
   it('does not silently enable an unproven return key', () =>
     expect(getJob('sp_returns').blockedReason).toBeTruthy());
+  it('keeps the marketplace-wide search terms report off', () =>
+    expect(getJob('sp_ba_search_terms').blockedReason).toBeTruthy());
   it('splits ASIN requests by actual character length', () => {
     const batches = asinBatches(
       Array.from({ length: 45 }, (_, i) => 'B' + String(i).padStart(9, '0')),

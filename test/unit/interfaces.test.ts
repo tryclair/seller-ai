@@ -83,7 +83,7 @@ describe('public interfaces', () => {
       { id: 'main' },
       0,
     );
-    expect(row.report_date).toBe('2026-10-01');
+    expect(row!.report_date).toBe('2026-10-01');
     expect(getJob('sp_orders').key).toEqual(['amazon_order_id', 'order_item_id']);
   });
   it('reads catalog money from its nested amount field', () => {
@@ -97,7 +97,7 @@ describe('public interfaces', () => {
       { id: 'main' },
       0,
     );
-    expect(row.search_traffic_sales).toBe('123.45');
+    expect(row!.search_traffic_sales).toBe('123.45');
   });
   it('keeps localized settlement amounts exact and rejects the wrong locale', () => {
     const job = getJob('sp_settlements'),
@@ -109,10 +109,10 @@ describe('public interfaces', () => {
         samplePlan,
         part,
         0,
-      ).amount,
+      )!.amount,
     ).toBe('1234.56');
     expect(
-      job.map({ settlement_id: '1', amount: '1,234.56' }, sampleAccount, samplePlan, part, 0)
+      job.map({ settlement_id: '1', amount: '1,234.56' }, sampleAccount, samplePlan, part, 0)!
         .amount,
     ).toBe('1234.56');
     expect(() =>
@@ -124,7 +124,7 @@ describe('public interfaces', () => {
       part = { id: 'main' },
       india = { ...sampleAccount, country_code: 'IN', currency_code: 'INR' };
     const map = (raw: Record<string, unknown>, a = india) =>
-      job.map({ settlement_id: '1', amount: '10.00', ...raw }, a, samplePlan, part, 0);
+      job.map({ settlement_id: '1', amount: '10.00', ...raw }, a, samplePlan, part, 0)!;
     const dated = map({
       'posted-date': '20.11.2026',
       'posted-date-time': '20.11.2026 18:30:05 UTC',

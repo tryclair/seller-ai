@@ -3,7 +3,7 @@ import { fields } from './fields';
 import type { ReportJob, Row, Account, Plan, Part } from '../../types';
 export type SellerDefinition = Partial<Omit<ReportJob, 'map'>> &
   Pick<ReportJob, 'columns' | 'key' | 'reportType' | 'lookbackDays'> & {
-    mapper?: (raw: Row, a: Account, p: Plan, part: Part, n: number) => Row;
+    mapper?: (raw: Row, a: Account, p: Plan, part: Part, n: number) => Row | null;
   };
 export function sellerJob(name: string, s: SellerDefinition) {
   return defineJob({

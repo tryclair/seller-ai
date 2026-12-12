@@ -5,19 +5,25 @@ import { Temporal } from '@js-temporal/polyfill';
 import { AppError } from '../errors';
 const base = (a: Account) => spHost(a.region) + '/reports/2021-06-30';
 export function spRequest(a: Account, r: Run, job: ReportJob, part: Part) {
-  const start = Temporal.PlainDate.from(r.plan.window.start)
-    .toZonedDateTime(a.source_timezone)
-    .toInstant()
-    .toString();
-  const end = Temporal.PlainDate.from(r.plan.window.end)
-    .toZonedDateTime(a.source_timezone)
-    .toInstant()
-    .subtract({ milliseconds: 1 })
-    .toString();
+  const first = Temporal.PlainDate.from(r.plan.window.start);
+  const end = Temporal.PlainDate.from(r.plan.window.end); // exclusive
+  // Amazon reads only the calendar date of these times for day and week reports, so send the
+  // dates themselves as UTC. Orders and returns filter by exact time, so they get the account's
+  // local midnight-to-midnight, which is how Seller Central counts a day.
+  const local = (d: Temporal.PlainDate) => d.toZonedDateTime(a.source_timezone).toInstant();
+  const range = job.exactTimes
+    ? {
+        dataStartTime: local(first).toString(),
+        dataEndTime: local(end).subtract({ milliseconds: 1 }).toString(),
+      }
+    : {
+        dataStartTime: `${first}T00:00:00Z`,
+        dataEndTime: `${end.subtract({ days: 1 })}T23:59:59Z`,
+      };
   return {
     reportType: job.reportType,
     marketplaceIds: [a.marketplace_id],
-    ...(job.partitionKind === 'snapshot' ? {} : { dataStartTime: start, dataEndTime: end }),
+    ...(job.partitionKind === 'snapshot' ? {} : range),
     reportOptions: { ...job.options, ...part.options },
   };
 }
